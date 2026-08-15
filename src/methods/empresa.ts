@@ -13,6 +13,8 @@ import {
     CancelarAssinaturaRetorno,
     ConsultarServicosRetorno,
     ConsultarFaturasRetorno,
+    ConsultarFaturaEnvio,
+    ConsultarFaturaRetorno,
 } from '../models';
 
 export class Empresa extends BrasilNFeRequest {
@@ -83,5 +85,13 @@ export class Empresa extends BrasilNFeRequest {
      */
     public async consultarFaturas(): Promise<ConsultarFaturasRetorno> {
         return this.request<ConsultarFaturasRetorno, string>("", "ConsultarFaturas");
+    }
+
+    /**
+     * Consulta uma fatura de assinatura por id, com os dados de pagamento
+     * (PIX e boleto) prontos para exibir/reexibir ao pagador.
+     */
+    public async consultarFatura(envio: ConsultarFaturaEnvio): Promise<ConsultarFaturaRetorno> {
+        return this.request<ConsultarFaturaRetorno, ConsultarFaturaEnvio>(envio, "ConsultarFatura");
     }
 }

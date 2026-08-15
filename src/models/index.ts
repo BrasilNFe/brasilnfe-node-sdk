@@ -32,6 +32,8 @@ export * from './Empresa/CancelarAssinaturaRetorno';
 export * from './Empresa/CertificadoEnvio';
 export * from './Empresa/CertificadoRetorno';
 export * from './Empresa/ConsultarFaturasRetorno';
+export * from './Empresa/ConsultarFaturaEnvio';
+export * from './Empresa/ConsultarFaturaRetorno';
 export * from './Empresa/ConsultarServicosRetorno';
 export * from './Empresa/EmpresaEnvio';
 export * from './Empresa/EmpresaRetorno';
