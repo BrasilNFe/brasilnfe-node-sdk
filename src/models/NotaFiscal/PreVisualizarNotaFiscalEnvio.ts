@@ -1,7 +1,30 @@
 import { NotaFiscalLoteEnvio } from './NotaFiscalEnvio';
+import { CTeEnvio } from './CTeEnvio';
+import { ManifestoTransporteEnvio } from './ManifestoTransporteEnvio';
+import { DCeEnvio } from './DCeEnvio';
+import { NotaFiscalServicoEnvio } from './NotaFiscalServicoEnvio';
 
 export interface PreVisualizarNotaFiscalEnvio {
+/**
+ * NF-e / NFC-e (modelo 55/65). Gera o DANFE/XML de pré-visualização.
+ */
     notaFiscal?: NotaFiscalLoteEnvio;
+/**
+ * CT-e (modelo 57/67). Gera o DACTE/XML de pré-visualização.
+ */
+    cte?: CTeEnvio;
+/**
+ * MDF-e (modelo 58). Gera o DAMDFE/XML de pré-visualização.
+ */
+    mdfe?: ManifestoTransporteEnvio;
+/**
+ * DC-e (modelo 99). Gera o DACE/XML de pré-visualização.
+ */
+    dce?: DCeEnvio;
+/**
+ * NFS-e. Gera o DANFSe/XML de pré-visualização (sem validade jurídica).
+ */
+    nfse?: NotaFiscalServicoEnvio;
     Base64Xml?: string;
 /**
  * Tipo do arquivo que deseja pré-visualizar (Padrão - 0)
