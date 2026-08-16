@@ -18,6 +18,12 @@ export class Consultas extends BrasilNFeRequest {
         return this.request<CalculoImpostosRetorno, Produto[]>(produtos, "CalcularImpostos");
     }
 
+    /**
+     * Gera a pré-visualização (PDF ou XML) de um documento fiscal, sem transmitir à SEFAZ
+     * nem consumir numeração. Suporta NF-e/NFC-e, CT-e, MDF-e, DC-e e NFS-e: preencha apenas
+     * o campo do documento a renderizar (notaFiscal, cte, mdfe, dce ou nfse), ou envie o XML
+     * em Base64Xml.
+     */
     public async preVisualizarNotaFiscal(envio: PreVisualizarNotaFiscalEnvio): Promise<PreVisualizarNotaFiscalRetorno> {
         return this.request<PreVisualizarNotaFiscalRetorno, PreVisualizarNotaFiscalEnvio>(envio, "PreVisualizarNotaFiscal");
     }
