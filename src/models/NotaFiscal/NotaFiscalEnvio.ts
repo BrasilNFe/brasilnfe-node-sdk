@@ -809,6 +809,17 @@ export interface NotaFiscalEnvio {
  */
     TpNFCredito?: number;
 /**
+ * Formato de impressão do DANFE (tag tpImp). Não informado = padrão atual (1 para NF-e, 4 para NFC-e).
+ * 0 - Sem geração de DANFE
+ * 1 - DANFE normal, Retrato (padrão NF-e)
+ * 2 - DANFE normal, Paisagem
+ * 3 - DANFE Simplificado
+ * 4 - DANFE NFC-e (padrão NFC-e; somente modelo 65)
+ * 5 - DANFE NFC-e em mensagem eletrônica (somente modelo 65)
+ * 6 - DANFE Simplificado Tipo 2 (NT 2026.002/2026.003; somente modelo 55) - NF-e de varejo impressa em bobina com QR Code
+ */
+    TipoDanfe?: number;
+/**
  * Identificação do Ambiente
  * 1 - Produção
  * 2 - Homologação
