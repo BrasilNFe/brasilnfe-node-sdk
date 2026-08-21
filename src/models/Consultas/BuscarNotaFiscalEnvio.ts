@@ -23,5 +23,12 @@ export interface BuscarNotaFiscalEnvio {
  * Busca notas que possui o código interno informado (somente saídas)
  */
     IdentificadorInterno?: string;
+/**
+ * Como a empresa participa das notas de entrada (Padrão 0 - Destinatário). Somente para TipoDocumentoFiscal = 0.
+ * 0 - Destinatário (comportamento padrão)
+ * 1 - Transportadora (NF-e onde a empresa é citada como transportadora ou terceiro autorizado)
+ * 2 - Ambos
+ */
+    TipoParticipacao?: number;
 }
 

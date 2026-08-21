@@ -11,6 +11,12 @@ export interface BuscarNotaFiscalRetornoInfo {
     Serie?: string;
     Numero?: number;
 /**
+ * Como a empresa participa da nota de entrada (somente TipoDocumentoFiscal = 0).
+ * 0 - Destinatário
+ * 1 - Transportadora/terceiro citado na nota
+ */
+    TipoParticipacao?: number;
+/**
  * Modelo do documento fiscal
  * 10 - Nota Fiscal de Serviço (NFS-e)
  * 55 - Nota Fiscal Eletrônica (NF-e)
