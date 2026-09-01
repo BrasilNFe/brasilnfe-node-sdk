@@ -812,7 +812,10 @@ export interface NotaFiscalEnvio {
  * Tipo de Nota de Crédito. Obrigatório quando Finalidade = 5. Código SEFAZ:
  * 1 - Multa e juros
  * 2 - Apropriação de crédito presumido de IBS sobre saldo devedor na ZFM
- * 3 - Retorno
+ * 3 - Retorno por recusa total na entrega ou por não localização do destinatário
+ * 4 - Redução de valores
+ * 5 - Transferência de crédito na sucessão
+ * 6 - Retorno por recusa parcial na entrega
  */
     TpNFCredito?: number;
 /**
