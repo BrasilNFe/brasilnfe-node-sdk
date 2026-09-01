@@ -741,6 +741,13 @@ export interface NotaFiscalEnvio {
  */
     NFReferencia?: string[];
 /**
+ * Grupo de notas de antecipação de pagamento (gPagAntecipado - Reforma Tributária).
+ * Chaves de acesso (44 dígitos) das NF-e de antecipação de pagamento (nota de débito,
+ * Finalidade 6) a abater na nota de fornecimento do bem/serviço. Máximo de 99 chaves.
+ * Somente modelo 55.
+ */
+    NFPagamentoAntecipado?: string[];
+/**
  * Indicador de presença do comprador no estabelecimento comercial no momento da operação
  * 0 - Não se aplica
  * 1 - Operação presencial;
