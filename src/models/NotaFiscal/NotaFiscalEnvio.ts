@@ -850,6 +850,18 @@ export interface NotaFiscalEnvio {
  * Retenções federais totais da nota (IRRF, PIS/COFINS/CSLL retidos, Previdência). Gera a tag retTrib no XML.
  */
     Retencoes?: RetencoesFederais;
+/**
+ * Valor total do frete da nota. Quando informado, é distribuído proporcionalmente entre os itens
+ * (proporção pelo ValorTotal de cada item), SUBSTITUINDO o ValorFrete informado em cada produto.
+ * Não informado (nulo) = o frete de cada item é usado como enviado.
+ */
+    ValorFrete?: number;
+/**
+ * Valor total esperado da nota (vNF), usado apenas para validação. Quando informado e diferente do
+ * valor total calculado (produtos - descontos + frete + seguro + outras despesas + impostos que compõem o total),
+ * a emissão é bloqueada e o erro detalha o cálculo. Não informado (nulo) = sem validação.
+ */
+    ValorTotal?: number;
 }
 
 export interface RetencoesFederais {
