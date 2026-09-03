@@ -295,6 +295,18 @@ export interface IBSCBSServico {
 export interface ConstrucaoCivil {
     CodObra?: string;
     Art?: string;
+/**
+ * Código do Cadastro Imobiliário Brasileiro (8 caracteres). Só no leiaute 1.01.
+ */
+    Cib?: string;
+/**
+ * Inscrição imobiliária fiscal do imóvel na prefeitura. Opcional, complementa o identificador.
+ */
+    InscricaoImobiliaria?: string;
+/**
+ * Endereço da obra (CEP, Logradouro, Numero, Complemento, Bairro). Usado quando não há CodObra nem Cib.
+ */
+    EnderecoObra?: Endereco;
 }
 
 export interface Tomador extends Pessoa {
