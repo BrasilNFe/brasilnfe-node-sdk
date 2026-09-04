@@ -82,6 +82,18 @@ export interface ConfiguracaoImposto {
 export interface Servico {
     Descricao?: string;
 /**
+ * Informações complementares da NFS-e nacional (infoCompl/xInfComp, até 2000 caracteres). Sai no DANFSe.
+ */
+    InformacoesComplementares?: string;
+/**
+ * Documento de referência (infoCompl/docRef, até 255 caracteres): contrato, proposta, NF referenciada etc.
+ */
+    DocumentoReferencia?: string;
+/**
+ * Número do pedido do tomador (infoCompl/xPed, até 60 caracteres).
+ */
+    NumeroPedido?: string;
+/**
  * Código do Serviço ou Tributação Nacional para o ambiente Nacional
  */
     ItemListaServico?: string;
