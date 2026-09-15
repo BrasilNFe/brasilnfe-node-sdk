@@ -21,6 +21,8 @@ export * from './Consultas/BuscarNotaFiscalServicoEnvio';
 export * from './Consultas/CalculoImpostosRetorno';
 export * from './Consultas/ConsultarCadastroEnvio';
 export * from './Consultas/ConsultarCadastroRetorno';
+export * from './Consultas/ConsultarNotaFiscalEnvio';
+export * from './Consultas/ConsultarNotaFiscalRetorno';
 export * from './Consultas/StatusSefazEnvio';
 export * from './Consultas/StatusSefazRetorno';
 

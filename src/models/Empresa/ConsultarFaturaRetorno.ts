@@ -12,7 +12,7 @@ export interface ConsultarFaturaRetorno extends NewError {
  * "PENDING" — aguardando pagamento; "PAID" — paga;
  * "EXPIRED" — vencida; "CANCELED" — cancelada.
  */
-    Status?: string;
+    StatusFatura?: string;
 /**
  * Descrição amigável da situação (ex.: "Aguardando pagamento").
  */

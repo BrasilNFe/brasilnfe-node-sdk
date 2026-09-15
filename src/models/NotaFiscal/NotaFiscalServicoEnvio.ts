@@ -77,6 +77,20 @@ export interface ConfiguracaoImposto {
  * Indide 1,50% (ou a alíquota informada em (Valores -> AliquotaIr)) de IR independente do valor
  */
     ForcarIncidenciaIr?: boolean;
+/**
+ * Destaca na NFS-e (padrão nacional) o PIS/COFINS de apuração própria do prestador (grupo piscofins: CST 01,
+ * alíquotas e valores), sem retenção pelo tomador e sem abater o valor líquido. Alíquotas conforme o regime da
+ * empresa: Lucro Real 1,65% / 7,60%, demais 0,65% / 3,00%. Somente empresas do Regime Normal (CRT 3).
+ * Pode ser combinado com as retenções acima (tpRetPisCofins passa a refletir o que foi retido).
+ */
+    DestacarPisCofins?: boolean;
+/**
+ * Regime de apuração do PIS/COFINS usado nas alíquotas do grupo piscofins: 1 = Cumulativo (0,65% / 3,00%),
+ * 2 = Não cumulativo (1,65% / 7,60%). Vazio = pelo regime cadastrado na empresa (Lucro Real = não cumulativo,
+ * demais = cumulativo). Útil para receitas que a Lei 10.833/2003 art. 10 mantém no cumulativo mesmo no
+ * Lucro Real (software, hospitais e clínicas, etc.).
+ */
+    RegimePisCofins?: number;
 }
 
 export interface Servico {

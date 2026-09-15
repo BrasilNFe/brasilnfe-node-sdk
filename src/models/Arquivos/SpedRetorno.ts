@@ -6,6 +6,11 @@ export interface SpedRetorno extends Erros {
     Registros?: string;
     Url?: string;
     Detalhamento?: Detalhamento;
+/**
+ * Resultado da validacao do arquivo no PVA da RFB (somente EFD ICMS/IPI). Nulo enquanto a validacao
+ * nao concluiu, para arquivos gerados antes do recurso ou quando ele nao esta habilitado.
+ */
+    ValidacaoPva?: ValidacaoPva;
 }
 
 export interface Detalhamento {
@@ -65,3 +70,31 @@ export interface DetalhamentoDFeItem {
     Ipi?: number;
 }
 
+export interface ValidacaoPva {
+/**
+ * valido | invalido | nao_importado | erro
+ */
+    Status?: string;
+    VersaoPva?: string;
+    Data?: string;
+    Erros?: number;
+    Advertencias?: number;
+    TempoMs?: number;
+    Mensagem?: string;
+    Inconsistencias?: InconsistenciaPva[];
+}
+
+export interface InconsistenciaPva {
+/**
+ * ERRO | ADVERTENCIA
+ */
+    Tipo?: string;
+    Codigo?: string;
+    Mensagem?: string;
+    Registro?: string;
+    Linha?: number;
+    Campo?: string;
+    Valor?: string;
+    ValorEsperado?: string;
+    Conteudo?: string;
+}

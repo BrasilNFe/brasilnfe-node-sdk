@@ -1,10 +1,10 @@
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
     StatusSefazEnvio, Produto, PreVisualizarNotaFiscalEnvio, BuscarNotaFiscalServicoEnvio,
-    BuscarNotaFiscalEnvio, ConsultarCadastroEnvio, ConsultarLoteNFeEnvio,
+    BuscarNotaFiscalEnvio, ConsultarCadastroEnvio, ConsultarLoteNFeEnvio, ConsultarNotaFiscalEnvio,
     StatusSefazRetorno, CalculoImpostosRetorno, PreVisualizarNotaFiscalRetorno,
     NotaFiscalServicoRetorno, BuscarNotaFiscalRetorno, ConsultarCadastroRetorno,
-    NotaFiscalLoteRetorno, SpedRetorno
+    NotaFiscalLoteRetorno, SpedRetorno, ConsultarNotaFiscalRetorno
 } from '../models';
 
 export class Consultas extends BrasilNFeRequest {
@@ -46,5 +46,14 @@ export class Consultas extends BrasilNFeRequest {
 
     public async consultarLoteNFe(envio: ConsultarLoteNFeEnvio): Promise<NotaFiscalLoteRetorno> {
         return this.request<NotaFiscalLoteRetorno, ConsultarLoteNFeEnvio>(envio, "ConsultarLoteNFe");
+    }
+
+    /**
+     * Consulta a situação de emissão de um documento (NF-e, NFC-e, CT-e, DC-e ou NFS-e) pela
+     * chave de acesso, pelo IdentificadorInterno enviado na emissão ou por Numero/Serie (com
+     * ModeloDocumento). Com RetornarArquivos, devolve o XML e o documento auxiliar da nota autorizada.
+     */
+    public async consultarNotaFiscal(envio: ConsultarNotaFiscalEnvio): Promise<ConsultarNotaFiscalRetorno> {
+        return this.request<ConsultarNotaFiscalRetorno, ConsultarNotaFiscalEnvio>(envio, "ConsultarNotaFiscal");
     }
 }
