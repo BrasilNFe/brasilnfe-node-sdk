@@ -36,6 +36,11 @@ export interface SintegraEnvio {
  * Registro de inventário (Registro N° 74)
  */
     Inventario?: SintegraInventario[];
+/**
+ * Quando verdadeiro, depois de gerar e validar o arquivo (sem nenhuma Rejeição), transmite à SEF/MG pelo protocolo do TED e devolve o
+ * recibo. Só para contribuinte de MG. A entrega é oficial e não se desfaz; o mesmo arquivo enviado de novo devolve o primeiro recibo.
+ */
+    Transmitir?: boolean;
 }
 
 export interface SintegraDFe {
@@ -120,11 +125,32 @@ export interface SintegraInventario {
     IEPossuidor?: string;
     UFPossuidor?: string;
     NmProduto?: string;
+/**
+ * Código de barras (GTIN/EAN com 8, 12, 13 ou 14 dígitos), opcional. Em MG gera o registro 88EAN do produto que só aparece no inventário.
+ */
+    CodigoBarras?: string;
     NCM?: string;
     UnidadeMedida?: string;
     AliquotaIPI?: number;
     AliquotaICMS?: number;
     RedBCICMS?: number;
     BCICMSST?: number;
+}
+
+export interface SintegraValidarEnvio {
+/**
+ * Arquivo SINTEGRA (Convênio ICMS 57/95, estrutura 3) em Base64, com os mesmos bytes que seriam abertos no Validador SINTEGRA.
+ * É validado com as regras do Validador SINTEGRA oficial (5.4.0).
+ */
+    Base64Arquivo?: string;
+}
+
+export interface SintegraTransmitirEnvio {
+/**
+ * Arquivo SINTEGRA (Convênio ICMS 57/95, estrutura 3) em Base64, com os mesmos bytes que seriam abertos no Validador SINTEGRA.
+ * É validado com as regras do Validador SINTEGRA oficial (5.4.0) e, sem nenhuma Rejeição, transmitido à SEF/MG pelo protocolo do TED.
+ * Só para contribuinte de MG. A entrega é oficial e não se desfaz; o mesmo arquivo enviado de novo devolve o primeiro recibo.
+ */
+    Base64Arquivo?: string;
 }
 

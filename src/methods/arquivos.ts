@@ -1,6 +1,6 @@
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
-    SintegraEnvio, FciEnvio, ArqEnerComEnvio, SpedEnvio,
+    SintegraEnvio, SintegraValidarEnvio, SintegraTransmitirEnvio, FciEnvio, ArqEnerComEnvio, SpedEnvio,
     UnificarSpedEnvio, PegarArquivoEnvio, PegarArquivoEventoEnvio,
     ObterArquivosRangeEnvio, SintegraRetorno, FciRetorno,
     ArqEnerComRetorno, SpedRetorno, ObterArquivosRangeRetorno
@@ -14,6 +14,21 @@ export class Arquivos extends BrasilNFeRequest {
 
     public async gerarArquivoSintegra(sintegraEnvio: SintegraEnvio): Promise<SintegraRetorno> {
         return this.request<SintegraRetorno, SintegraEnvio>(sintegraEnvio, "GerarArquivoSintegra");
+    }
+
+    /**
+     * Valida um arquivo SINTEGRA com as regras do Validador SINTEGRA oficial (5.4.0) e devolve as críticas (Valido e Criticas).
+     */
+    public async validarArquivoSintegra(validarEnvio: SintegraValidarEnvio): Promise<SintegraRetorno> {
+        return this.request<SintegraRetorno, SintegraValidarEnvio>(validarEnvio, "ValidarArquivoSintegra");
+    }
+
+    /**
+     * Valida e transmite um arquivo SINTEGRA de contribuinte de MG à SEF/MG pelo protocolo do TED.
+     * A entrega é oficial e não se desfaz; o mesmo arquivo enviado de novo devolve o primeiro recibo.
+     */
+    public async transmitirArquivoSintegra(transmitirEnvio: SintegraTransmitirEnvio): Promise<SintegraRetorno> {
+        return this.request<SintegraRetorno, SintegraTransmitirEnvio>(transmitirEnvio, "TransmitirArquivoSintegra");
     }
 
     public async gerarArquivoFci(fciEnvio: FciEnvio): Promise<FciRetorno> {

@@ -510,6 +510,13 @@ const respSped = await bnfe.arquivos.gerarArquivoSped(sped);
 
 const sintegra: SintegraEnvio = { /* … */ };
 const respSintegra = await bnfe.arquivos.gerarArquivoSintegra(sintegra);
+if (!respSintegra.Valido) {
+    respSintegra.Criticas?.filter(c => c.Rejeicao).forEach(c => console.log(c.Linha, c.Registro, c.Campo, c.Mensagem));
+}
+
+// Contribuinte de MG: transmite à SEF/MG pelo TED (entrega oficial, sem homologação)
+const recibo = await bnfe.arquivos.transmitirArquivoSintegra({ Base64Arquivo: Buffer.from(respSintegra.Registros!, 'latin1').toString('base64') });
+console.log(recibo.Transmitido, recibo.NumeroProtocolo, recibo.ChaveTransmissao);
 ```
 
 ### 15. Gestão de empresas e certificados
@@ -584,6 +591,8 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | Método | Endpoint | Payload | Retorno |
 |--------|----------|---------|---------|
 | `gerarArquivoSintegra` | `GerarArquivoSintegra` | `SintegraEnvio` | `SintegraRetorno` |
+| `validarArquivoSintegra` | `ValidarArquivoSintegra` | `SintegraValidarEnvio` | `SintegraRetorno` |
+| `transmitirArquivoSintegra` | `TransmitirArquivoSintegra` | `SintegraTransmitirEnvio` | `SintegraRetorno` |
 | `gerarArquivoFci` | `GerarArquivoFci` | `FciEnvio` | `FciRetorno` |
 | `obterArqEnerCom` | `ObterArquivoNFEnerCom` | `ArqEnerComEnvio` | `ArqEnerComRetorno` |
 | `gerarArquivoSped` | `GerarArquivoSped` | `SpedEnvio` | `SpedRetorno` |
@@ -592,6 +601,8 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | `obterArquivoNotaFiscal` | `ObterArquivoNotaFiscal` | `PegarArquivoEnvio` | `Buffer` |
 | `obterArquivoEvento` | `ObterArquivoEvento` | `PegarArquivoEventoEnvio` | `Buffer` |
 | `obterArquivosPorPeriodo` | `ObterArquivosPorPeriodo` | `ObterArquivosRangeEnvio` | `ObterArquivosRangeRetorno` |
+
+**SINTEGRA:** o retorno de `gerarArquivoSintegra` já vem validado com as regras do Validador SINTEGRA oficial 5.4.0: `Valido` é verdadeiro quando não há nenhuma Rejeição (advertências não impedem a entrega) e `Criticas` traz cada crítica com linha, registro, campo, mensagem e se é Rejeição. `validarArquivoSintegra` faz a mesma validação em qualquer arquivo SINTEGRA pronto (Convênio 57/95, estrutura 3). `transmitirArquivoSintegra` (ou `Transmitir: true` no `gerarArquivoSintegra`) valida e, sem Rejeição, entrega o arquivo à SEF/MG pelo TED, devolvendo `NumeroProtocolo`, `DataTransmissao`, `HoraTransmissao`, `ProtocoloSintegra` e `ChaveTransmissao`. Só para contribuinte de MG; não há homologação, a entrega é oficial e o mesmo arquivo enviado de novo devolve o primeiro recibo.
 
 ### `empresa`
 
