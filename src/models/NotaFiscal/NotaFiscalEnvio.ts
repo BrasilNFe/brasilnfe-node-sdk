@@ -445,6 +445,20 @@ export interface ICMS {
  */
     ValorIcms?: number;
 /**
+ * Base de cálculo do ICMS ST (vBCST), valor final: não aplica MVA nem RedICMSST. Quando não informada, é calculada pela MVA.
+ */
+    BaseCalculoST?: number;
+/**
+ * Valor do ICMS ST (vICMSST). Quando não informado, é calculado: base do ST x AliquotaICMSST - ICMS próprio.
+ */
+    ValorIcmsST?: number;
+/**
+ * Modalidade de determinação da base de cálculo do ICMS ST (modBCST). Padrão 4 (MVA).
+ * 0 - Preço tabelado ou máximo sugerido; 1 - Lista negativa (valor); 2 - Lista positiva (valor); 3 - Lista neutra (valor);
+ * 4 - Margem de valor agregado (%); 5 - Pauta (valor); 6 - Valor da operação
+ */
+    modalidadeBcIcmsST?: number;
+/**
  * 1 - Táxi;
  * 2 - Deficiente Físico;
  * 3 - Produtor Agropecuário;
