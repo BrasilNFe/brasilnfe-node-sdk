@@ -10,7 +10,7 @@ export interface FciEnvio {
  */
     ValidarCodigos?: boolean;
 /**
- * Quando verdadeiro, além de gerar o arquivo, assina e transmite a mídia via programa TED.
+ * Quando verdadeiro, além de gerar o arquivo, valida como o Validador FCI da SEFAZ-SP, assina e transmite a ficha ao TED da SEFAZ-SP.
  * Requer certificado e-CNPJ configurado na empresa.
  */
     Transmitir?: boolean;
@@ -51,8 +51,66 @@ export interface FciProduto {
     PercentualImportado?: number;
 }
 
+export interface FciTransmitirEnvio {
+/**
+ * Arquivo TXT da FCI (leiaute da SEFAZ-SP) em Base64, com os mesmos bytes que seriam abertos no Validador FCI.
+ * É validado como no Validador FCI 2.2.10, assinado com o certificado e-CNPJ da empresa e transmitido ao TED da SEFAZ-SP.
+ * A FCI transmitida não pode ser cancelada nem retificada; o mesmo arquivo enviado de novo devolve o protocolo do primeiro envio.
+ */
+    Base64Arquivo?: string;
+}
+
+export interface FciConsultarEnvio {
+/**
+ * Protocolo de recepção devolvido na transmissão (NumeroProtocolo). A SEFAZ-SP valida o arquivo de 1 a 2 horas
+ * depois da transmissão; antes disso a consulta volta com Processado = false.
+ */
+    NumeroProtocolo?: string;
+}
+
+export interface FciFicha {
+    Codigo?: string;
+    Descricao?: string;
+    Ncm?: string;
+    ConteudoImportacao?: string;
+/**
+ * Número de controle da FCI (nFCI da NF-e). Vazio quando a ficha foi rejeitada.
+ */
+    NumeroFci?: string;
+/**
+ * 100 = gerada; 200 = rejeitada (NCM inexistente); 300 = gerada com unidade não cadastrada; 400 = rejeitada (valores ou CI inconsistentes).
+ */
+    CodigoSituacao?: string;
+    Situacao?: string;
+}
+
+export interface FciConsultarRetorno extends Erros {
+    Status?: boolean;
+/**
+ * Indica se a SEFAZ-SP já validou o arquivo e liberou o resultado na Consulta Restrita.
+ */
+    Processado?: boolean;
+    NumeroProtocolo?: string;
+/**
+ * Situação do arquivo na SEFAZ-SP (ex.: "10 - Arquivo contém FCI(s) com unidade(s) não cadastrada(s)").
+ */
+    SituacaoArquivo?: string;
+    DataRecepcao?: string;
+    DataValidacao?: string;
+    QuantidadeTransmitidas?: number;
+    QuantidadeRejeitadas?: number;
+/**
+ * Resultado de cada mercadoria do arquivo, com o número de controle da FCI que vai na NF-e (nFCI).
+ */
+    Fichas?: FciFicha[];
+}
+
 export interface FciRetorno extends Erros {
     Status?: boolean;
+/**
+ * Código do documento fiscal (histórico da geração ou da transmissão da FCI na empresa).
+ */
+    Codigo?: string;
     Registros?: string;
 /**
  * Indica se a mídia foi efetivamente enviada ao TED (somente quando Transmitir = true).
@@ -63,8 +121,12 @@ export interface FciRetorno extends Erros {
  */
     NumeroProtocolo?: string;
 /**
- * Data da transmissão lida da mídia (dd/MM/yyyy), quando disponível.
+ * Data da entrega no TED da SEFAZ-SP (dd/MM/yyyy), quando transmitido.
  */
     DataTransmissao?: string;
+/**
+ * Hora da entrega no TED da SEFAZ-SP (HH:mm:ss), quando transmitido.
+ */
+    HoraTransmissao?: string;
 }
 

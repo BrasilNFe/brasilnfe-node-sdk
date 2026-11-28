@@ -19,6 +19,27 @@ export interface Entrega extends Pessoa {
     Ie?: string;
 }
 
+/**
+ * Local de retirada: mesmos campos do local de entrega (no leiaute os dois são do tipo TLocal).
+ */
+export interface Retirada extends Entrega {
+}
+
+export interface Compra {
+/**
+ * Número da nota de empenho (xNEmp), até 22 caracteres.
+ */
+    NotaEmpenho?: string;
+/**
+ * Número do pedido (xPed), até 60 caracteres.
+ */
+    Pedido?: string;
+/**
+ * Número do contrato (xCont), até 60 caracteres.
+ */
+    Contrato?: string;
+}
+
 export interface Produto {
 /**
  * Descrição do Produto
@@ -117,6 +138,21 @@ export interface Produto {
  */
     cBenef?: string;
 /**
+ * Código de atividade do Simples Nacional (cAtivSN, NT 2026.005). Só para optante do Simples.
+ * 01 - Revenda de mercadorias ou venda de mercadorias industrializadas pelo contribuinte (Anexo I)
+ * 02 - Demais bens materiais, sem incidência de ICMS (Anexo I)
+ * 03 - Industrialização incentivada na Zona Franca de Manaus (Anexo II)
+ * 04 - Demais bens materiais com industrialização incentivada na ZFM, sem incidência de ICMS (Anexo II)
+ * 90 - Operações não tributáveis
+ * Ainda sem schema oficial da SEFAZ: enviar antes da publicação resulta em erro de schema.
+ */
+    CodAtividadeSN?: string;
+/**
+ * Valor unitário líquido, sem os tributos que compõem o preço (vUnComLiq, NT 2026.008). Quando informado, o
+ * valor líquido do item (vProdLiq) é a quantidade x este valor e o total líquido da nota é a soma dos itens.
+ */
+    ValorUnitarioLiquido?: number;
+/**
  * Informaçoes adicional
  */
     InformacaoAdicional?: string;
@@ -143,7 +179,22 @@ export interface Produto {
  */
     Imposto?: Imposto;
     Combustivel?: Combustivel;
+/**
+ * Veículo novo (grupo veicProd: chassi, cor, motor, cilindrada, combustível, ano etc.), só na NF-e modelo 55, com Quantidade = 1.
+ */
+    VeiculoNovo?: VeiculoNovo;
+/**
+ * Medicamento ou matéria-prima farmacêutica (grupo med: registro ANVISA e PMC), na NF-e e na NFC-e. Não combina com VeiculoNovo nem Combustivel.
+ * Lote, fabricação e validade vão em Rastros, que a SEFAZ exige junto com o medicamento na maioria das vendas (rejeição 873).
+ */
+    Medicamento?: Medicamento;
     DeclaracaoImportacao?: DeclaracaoImportacao;
+/**
+ * Exportação do item (grupo detExport, até 500 por item): drawback e/ou exportação indireta.
+ * Na exportação indireta (CFOP 7501 ou 3503) informar a chave da NF-e recebida com fim específico de exportação;
+ * várias UFs rejeitam sem ela (340 - Não informado o grupo de exportação indireta no item).
+ */
+    Exportacoes?: ExportacaoProduto[];
 /**
  * Rastreabilidade do produto (lote, validade, fabricação). Comum para medicamentos, agrotóxicos, bebidas.
  */
@@ -270,10 +321,90 @@ export interface IBSCBS {
  */
     PercentualReducaoCBS?: number;
 /**
- * Percentual de diferimento (pDif do grupo gDif), usado nos CST 510/515. Informado pelo contribuinte -
- * NÃO é fixo por cClassTrib. O valor diferido (vDif) é deduzido do IBS/CBS devido.
+ * Percentual de diferimento (pDif do grupo gDif), usado nos CST 510/515. Se omitido, vale 100%
+ * (510001 e 515001 têm diferimento integral na tabela oficial). O valor diferido (vDif) é deduzido do IBS/CBS devido.
  */
     PercentualDiferimento?: number;
+/**
+ * Valor do IBS a ser estornado, em reais (vIBSEstCred do grupo gEstornoCred). Informe quando o cClassTrib exige o
+ * estorno de crédito (ex.: 410026, amostra grátis); sem o grupo a SEFAZ rejeita com 1173. O total da nota é a soma dos itens.
+ */
+    EstornoCreditoIBS?: number;
+/**
+ * Valor da CBS a ser estornada, em reais (vCBSEstCred do grupo gEstornoCred).
+ */
+    EstornoCreditoCBS?: number;
+/**
+ * Alíquota efetiva do IBS do optante do Simples Nacional (pIBSSN do grupo gTribSN, NT 2026.005). Opcional; só
+ * vale junto com AliquotaCBSSN. Ainda sem schema oficial da SEFAZ.
+ */
+    AliquotaIBSSN?: number;
+/**
+ * Alíquota efetiva da CBS do optante do Simples Nacional (pCBSSN do grupo gTribSN, NT 2026.005). Quando
+ * informada, o item leva o grupo gTribSN e a nota o total. Ainda sem schema oficial da SEFAZ.
+ */
+    AliquotaCBSSN?: number;
+/**
+ * Alíquota ad rem do IBS, em reais por unidade, na tributação monofásica de combustíveis (CST 620). Informada
+ * (ela ou AliquotaAdRemCBS), o item leva o grupo gIBSCBSMono com o subgrupo que a tabela oficial
+ * pede para o cClassTrib: 620001 padrão, 620002 padrão e retenção, 620003 diferimento (usa
+ * PercentualDiferimento, padrão 100), 620004 a 620006 retido anteriormente. O 620007 leva o grupo mesmo sem alíquota.
+ */
+    AliquotaAdRemIBS?: number;
+/**
+ * Alíquota ad rem da CBS, em reais por unidade (CST 620).
+ */
+    AliquotaAdRemCBS?: number;
+/**
+ * Quantidade tributada na monofasia (qBCMono), na unidade da alíquota ad rem. Se omitida, vale a quantidade tributável do item.
+ */
+    QuantidadeMonofasica?: number;
+/**
+ * Alíquota ad rem do IBS sujeito a retenção (gMonoReten do 620002, parcela do biocombustível). Se omitida, vale AliquotaAdRemIBS.
+ */
+    AliquotaAdRemIBSRetencao?: number;
+/**
+ * Alíquota ad rem da CBS sujeita a retenção (gMonoReten do 620002). Se omitida, vale AliquotaAdRemCBS.
+ */
+    AliquotaAdRemCBSRetencao?: number;
+/**
+ * Quantidade sujeita a retenção (qBCMonoReten do 620002). Se omitida, vale QuantidadeMonofasica.
+ */
+    QuantidadeMonofasicaRetencao?: number;
+/**
+ * Valor do IBS transferido (gTransfCred do CST 800: fusão, cisão, incorporação ou crédito do associado para a cooperativa).
+ * Informado (ele ou TransferenciaCreditoCBS), o item leva o gTransfCred no lugar do gIBSCBS.
+ */
+    TransferenciaCreditoIBS?: number;
+/**
+ * Valor da CBS transferida (gTransfCred do CST 800).
+ */
+    TransferenciaCreditoCBS?: number;
+/**
+ * Ano e mês do período de apuração, no formato AAAA-MM, do ajuste de competência (CST 811) e do crédito presumido
+ * da ZFM (CST 810). Se omitido, vale o mês da emissão.
+ */
+    CompetenciaApuracao?: string;
+/**
+ * Valor do IBS do ajuste de competência (gAjusteCompet do CST 811). Informado (ele ou AjusteCompetenciaCBS),
+ * o item leva o gAjusteCompet no lugar do gIBSCBS.
+ */
+    AjusteCompetenciaIBS?: number;
+/**
+ * Valor da CBS do ajuste de competência (gAjusteCompet do CST 811).
+ */
+    AjusteCompetenciaCBS?: number;
+/**
+ * Classificação do crédito presumido de IBS da ZFM (tpCredPresIBSZFM), conforme o art. 450, § 1º, da LC 214/2025:
+ * 0 - Sem crédito presumido; 1 - Bens de consumo final (55%); 2 - Bens de capital (75%);
+ * 3 - Bens intermediários (90,25%); 4 - Bens de informática e outros definidos em legislação (100%).
+ * Informada, o item leva o grupo gCredPresIBSZFM; no CST 810 ele vai no lugar do gIBSCBS.
+ */
+    TipoCreditoPresumidoIBSZFM?: number;
+/**
+ * Valor do crédito presumido de IBS da ZFM calculado sobre o saldo devedor apurado (vCredPresIBSZFM).
+ */
+    CreditoPresumidoIBSZFM?: number;
 }
 
 export interface ICMS {
@@ -330,9 +461,43 @@ export interface ICMS {
     motivoDesoneracaoIcms?: number;
     valorDesoneracaoIcms?: number;
 /**
+ * Motivo da desoneração do ICMS-ST (motDesICMSST, NT 2023.004), nos CST 10, 70 e 90.
+ * 3 - Uso na agropecuária
+ * 9 - Outros
+ * 12 - Órgão de fomento e desenvolvimento agropecuário
+ */
+    motivoDesoneracaoIcmsST?: number;
+/**
+ * Valor do ICMS-ST desonerado (vICMSSTDeson, NT 2023.004). Vai junto com motivoDesoneracaoIcmsST.
+ */
+    valorDesoneracaoIcmsST?: number;
+/**
  * Percentual de diferimento (Utilizado somente no CST 51)
  */
     aliquotaDiferimento?: number;
+/**
+ * pFCP - Percentual do Fundo de Combate à Pobreza (FCP) da operação própria. Aceito nos CST 00, 10, 20, 51, 70 e 90.
+ * O valor (vFCP) é calculado por BaseCalculoFCP x AliquotaFCP / 100 e não soma no total da nota (vNF).
+ * Quando não informado, a API usa o FCP da UF do emitente (RJ 2%, AL 1%, SE 1%) em saída normal interna, CST 00 ou 10, sem redução
+ * de base e com AliquotaICMS igual à alíquota modal da UF. Envie 0 para não destacar o FCP.
+ * Não informe em venda interestadual para consumidor final não contribuinte: lá o FCP do destino vai no DIFAL (rejeição 876).
+ */
+    AliquotaFCP?: number;
+/**
+ * vBCFCP - Base de cálculo do FCP da operação própria. Quando não informada, é a base do ICMS (vBC).
+ * No CST 00 o FCP é sempre calculado sobre a base do ICMS.
+ */
+    BaseCalculoFCP?: number;
+/**
+ * pFCPST - Percentual do FCP retido por substituição tributária. Aceito nos CST 10, 30, 70 e 90 e nos CSOSN 201, 202, 203 e 900.
+ * O valor (vFCPST) é BaseCalculoFCPST x AliquotaFCPST / 100 - vFCP e soma no total da nota (vNF), como o ICMS-ST.
+ * Informe em AliquotaICMSST só a alíquota do ICMS, sem o FCP. Não há preenchimento automático (mudaria o total da nota).
+ */
+    AliquotaFCPST?: number;
+/**
+ * vBCFCPST - Base de cálculo do FCP-ST. Quando não informada, é a base do ICMS-ST (vBCST).
+ */
+    BaseCalculoFCPST?: number;
 /**
  * 0 - Margem Valor Agregado (%)
  * 1 - Pauta (valor)
@@ -427,6 +592,15 @@ export interface IPI {
  */
     Aliquota?: number;
 /**
+ * Base de Cálculo (Quando não informado, é o valor dos produtos + frete + seguro + outras despesas - desconto).
+ * Na importação informe o valor aduaneiro + II, como na DI/DUIMP.
+ */
+    BaseCalculo?: number;
+/**
+ * Valor do IPI (Calculado automaticamente pela base x alíquota quando não informado)
+ */
+    ValorIpi?: number;
+/**
  * Valor do IPI devolvido
  */
     ValorIpiDevolvido?: number;
@@ -471,6 +645,35 @@ export interface Importacao {
     DespesasAduaneiras?: number;
     Valor?: number;
     ValorIOF?: number;
+}
+
+/**
+ * Transação de pagamento vinculada à nota (NT 2026.006): na emissão (PagamentosVinculados da nota) ou depois, pelo
+ * evento 110300 (Vinculação Pagamento, no enviarEvento).
+ */
+export interface PagamentoVinculado {
+/**
+ * Identificador da transação no prestador de serviço de pagamento (2 a 35 caracteres).
+ */
+    IdTransacao?: string;
+/**
+ * Código do meio de pagamento (tabela do IT 2026.001; outro código dá a rejeição 1003):
+ * 15 - Boleto
+ * 17 - Pix QR Code (dinâmico)
+ * 18 - TED
+ * 20 - Pix chave ou QR Code estático
+ * 23 - Pix automático
+ * 24 - TEF / booktransfer
+ */
+    MeioPagamento?: string;
+/**
+ * CNPJ do recebedor do pagamento.
+ */
+    CnpjRecebedor?: string;
+/**
+ * CNPJ base (8 primeiras posições) da instituição financeira ou de pagamento.
+ */
+    CnpjBasePsp?: string;
 }
 
 export interface Pagamento {
@@ -613,6 +816,190 @@ export interface Combustivel {
     CodProdutoANP?: string;
     DescricaoProdutoANP?: string;
     UFConsumo?: string;
+/**
+ * GLP (ANP 210203001): percentuais de GLP derivado do petróleo, gás natural nacional e importado; a soma deve ser 100
+ */
+    PercentualGLP?: number;
+    PercentualGasNaturalNacional?: number;
+    PercentualGasNaturalImportado?: number;
+/**
+ * GLP (ANP 210203001): valor de partida por quilograma, sem ICMS
+ */
+    ValorPartida?: number;
+}
+
+/**
+ * Medicamento ou matéria-prima farmacêutica (grupo med). Algumas UFs rejeitam NCM de medicamento sem este grupo (rejeição 840).
+ */
+export interface Medicamento {
+/**
+ * Registro do produto na ANVISA (11 ou 13 dígitos) ou ISENTO para medicamento isento de registro. (cProdANVISA)
+ */
+    CodProdutoANVISA?: string;
+/**
+ * Com CodProdutoANVISA = ISENTO: número da decisão que isenta o medicamento do registro, por exemplo a RDC da ANVISA.
+ * Até 255 caracteres. (xMotivoIsencao)
+ */
+    MotivoIsencao?: string;
+/**
+ * Preço Máximo ao Consumidor; 0 quando o medicamento não tem PMC. (vPMC)
+ */
+    PrecoMaximoConsumidor?: number;
+}
+
+/**
+ * Veículo novo (grupo veicProd), só na NF-e modelo 55. Um item por veículo: Quantidade = 1 e um chassi por item.
+ * Chassi, motor, cor e ano também vão nas informações adicionais do item, para aparecerem no DANFE.
+ * Tabelas RENAVAM/DENATRAN completas: Portal Nacional da NF-e, Documentos > Diversos.
+ */
+export interface VeiculoNovo {
+/**
+ * Chassi (VIN): 17 letras maiúsculas e números, sem espaços ou separadores. (chassi)
+ */
+    Chassi?: string;
+/**
+ * Tipo da operação (tpOp). Se não informado, vai 0.
+ * 0 - Outros (concessionária ou revenda)
+ * 1 - Venda concessionária (fabricante/importador)
+ * 2 - Faturamento direto para consumidor final (fabricante/importador)
+ * 3 - Venda direta para grandes consumidores (fabricante/importador)
+ */
+    TipoOperacao?: number;
+/**
+ * Código da cor na montadora, até 4 caracteres (cCor). Se não informado, vai o código da cor DENATRAN.
+ */
+    CodigoCor?: string;
+/**
+ * Descrição da cor, até 40 caracteres (xCor). Ex.: "VERMELHO PERSEU".
+ */
+    DescricaoCor?: string;
+/**
+ * Cor DENATRAN (cCorDENATRAN).
+ * 1 - Amarelo
+ * 2 - Azul
+ * 3 - Bege
+ * 4 - Branca
+ * 5 - Cinza
+ * 6 - Dourada
+ * 7 - Grená
+ * 8 - Laranja
+ * 9 - Marrom
+ * 10 - Prata
+ * 11 - Preta
+ * 12 - Rosa
+ * 13 - Roxa
+ * 14 - Verde
+ * 15 - Vermelha
+ * 16 - Fantasia
+ */
+    CorDenatran?: number;
+/**
+ * Potência máxima do motor em CV (pot), até 4 caracteres com o ponto (ex.: 15 ou 14.9).
+ */
+    Potencia?: number;
+/**
+ * Cilindrada em cm³ (cilin), até 4 dígitos. Veículo 100% elétrico: 0.
+ */
+    Cilindradas?: number;
+/**
+ * Peso líquido em kg. Vai no XML em toneladas com 4 casas (pesoL): 128 kg = 0.1280.
+ */
+    PesoLiquidoKg?: number;
+/**
+ * Peso bruto total em kg. Vai no XML em toneladas com 4 casas (pesoB).
+ */
+    PesoBrutoKg?: number;
+/**
+ * Capacidade máxima de tração em kg. Vai no XML em toneladas com 4 casas (CMT).
+ * Se não informada, vai o peso bruto (veículo que não traciona reboque).
+ */
+    CapacidadeMaximaTracaoKg?: number;
+/**
+ * Número de série, até 9 caracteres (nSerie).
+ */
+    NumeroSerie?: string;
+/**
+ * Tipo de combustível, tabela RENAVAM (tpComb). Exemplos:
+ * 1 - Álcool
+ * 2 - Gasolina
+ * 3 - Diesel
+ * 16 - Álcool/Gasolina
+ * 17 - Gasolina/Álcool/GNV
+ * 18 - Gasolina/Elétrico
+ * Elétrico: código de elétrico da tabela RENAVAM
+ */
+    TipoCombustivel?: number;
+/**
+ * Número do motor, até 21 caracteres (nMotor).
+ */
+    NumeroMotor?: string;
+/**
+ * Distância entre eixos, até 4 caracteres, como na ficha da montadora (dist).
+ */
+    DistanciaEixos?: string;
+/**
+ * Ano modelo (anoMod): o ano de fabricação ou o seguinte.
+ */
+    AnoModelo?: number;
+/**
+ * Ano de fabricação (anoFab).
+ */
+    AnoFabricacao?: number;
+/**
+ * Tipo de pintura, 1 caractere, conforme a montadora (tpPint).
+ */
+    TipoPintura?: string;
+/**
+ * Tipo de veículo, tabela RENAVAM (tpVeic). Exemplos:
+ * 2 - Ciclomotor
+ * 3 - Motoneta
+ * 4 - Motocicleta
+ * 5 - Triciclo
+ * 6 - Automóvel
+ * A SEFAZ confere se o tipo existe e se combina com a espécie (rejeições 841, 842 e 843).
+ */
+    TipoVeiculo?: number;
+/**
+ * Espécie, tabela RENAVAM (espVeic).
+ * 1 - Passageiro
+ * 2 - Carga
+ * 3 - Misto
+ * 4 - Corrida
+ * 5 - Tração
+ * 6 - Especial
+ */
+    EspecieVeiculo?: number;
+/**
+ * Código marca/modelo da tabela RENAVAM, até 6 dígitos (cMod).
+ */
+    CodigoMarcaModelo?: number;
+/**
+ * Lotação: passageiros sentados, incluindo o motorista (lota). Motocicleta: normalmente 2.
+ */
+    Lotacao?: number;
+/**
+ * Chassi remarcado (VIN).
+ * false - Normal (N), padrão
+ * true - Remarcado (R)
+ */
+    ChassiRemarcado?: boolean;
+/**
+ * Condição do veículo (condVeic). Se não informada, vai 1.
+ * 1 - Acabado
+ * 2 - Inacabado
+ * 3 - Semiacabado
+ */
+    CondicaoVeiculo?: number;
+/**
+ * Restrição (tpRest). Se não informada, vai 0.
+ * 0 - Não há
+ * 1 - Alienação fiduciária
+ * 2 - Arrendamento mercantil
+ * 3 - Reserva de domínio
+ * 4 - Penhor de veículos
+ * 9 - Outras
+ */
+    TipoRestricao?: number;
 }
 
 export interface Exporta {
@@ -628,6 +1015,26 @@ export interface Exporta {
  * Descrição do Local de Embarque ou de transposição de fronteira
  */
     LocalEmbarqueTransp?: string;
+}
+
+export interface ExportacaoProduto {
+/**
+ * Número do ato concessório de Drawback (1-20 caracteres). Opcional.
+ */
+    NumeroDrawback?: string;
+/**
+ * Número do Registro de Exportação (até 12 dígitos). Opcional: desde a DU-E pode ficar vazio.
+ */
+    NumeroRegistroExportacao?: string;
+/**
+ * Chave de acesso (44 dígitos) da NF-e recebida com fim específico de exportação.
+ * Obrigatória na exportação indireta (CFOP 7501 ou 3503).
+ */
+    ChaveAcessoNFe?: string;
+/**
+ * Quantidade do item realmente exportada (até 4 casas decimais). Se não informada, usa a Quantidade do item.
+ */
+    QuantidadeExportada?: number;
 }
 
 export interface DeclaracaoImportacao {
@@ -694,6 +1101,14 @@ export interface DeclaracaoImportacao {
  * Código do Fabricante Extrangeiro
  */
     CodFabricante?: string;
+/**
+ * nAdicao - Número da adição do item na DI (1 a 999). Quando não informado, vai 1.
+ */
+    NumeroAdicao?: number;
+/**
+ * nSeqAdic - Número sequencial do item dentro da adição (1 a 99999). Quando não informado, vai 1.
+ */
+    NumeroSequencialAdicao?: number;
 }
 
 export interface Intermediador {
@@ -721,11 +1136,12 @@ export interface NotaFiscalEnvio {
  */
     Lote?: number;
 /**
- * Data e Hora da saída ou de entrada da produto/serviço
+ * Data e Hora da saída ou de entrada da mercadoria (dhSaiEnt), só na NF-e modelo 55.
+ * Não informada, a nota sai sem dhSaiEnt (em branco no DANFE); não usa a DataEmissao.
  */
     DataEntradaSaida?: string;
 /**
- * Data e Hora da saída ou de entrada da produto/serviço (Envia a data atual caso não informada)
+ * Data e Hora de emissão da nota (dhEmi). Envia a data atual caso não informada.
  */
     DataEmissao?: string;
 /**
@@ -806,6 +1222,8 @@ export interface NotaFiscalEnvio {
  * 5 - Transferência de crédito de sucessão
  * 6 - Pagamento antecipado
  * 7 - Perda em estoque
+ * Impostos dos produtos (NT 2025.002, regra B25-80): o produto pode vir sem ICMS, IPI, PIS e COFINS (só com
+ * IBS/CBS); quando informados, são mantidos no tipo 7 e descartados nos demais.
  */
     TpNFDebito?: number;
 /**
@@ -816,6 +1234,8 @@ export interface NotaFiscalEnvio {
  * 4 - Redução de valores
  * 5 - Transferência de crédito na sucessão
  * 6 - Retorno por recusa parcial na entrega
+ * Impostos dos produtos (NT 2025.002, regra B25-80): o produto pode vir sem ICMS, IPI, PIS e COFINS (só com
+ * IBS/CBS); quando informados, são mantidos nos tipos 3, 4 e 6 e descartados nos demais.
  */
     TpNFCredito?: number;
 /**
@@ -842,10 +1262,24 @@ export interface NotaFiscalEnvio {
     Cliente?: Cliente;
     Produtos?: Produto[];
     Pagamentos?: Pagamento[];
+/**
+ * Transações de pagamento já iniciadas antes da emissão (boleto, Pix dinâmico...) que ficam vinculadas à nota
+ * (grupo gPgtoVinc, NT 2026.006 - split payment). Opcional; sem obrigação em 2026. Até 99 pagamentos.
+ */
+    PagamentosVinculados?: PagamentoVinculado[];
     Cobranca?: Cobranca;
     Transporte?: Transporte;
     Exporta?: Exporta;
     Entrega?: Entrega;
+/**
+ * Local de retirada (grupo retirada), quando a mercadoria sai de um endereço diferente do emitente.
+ */
+    Retirada?: Retirada;
+/**
+ * Informações de compra (grupo compra): nota de empenho, pedido e contrato, comuns em venda a órgão público.
+ * Saem também nos Dados Adicionais do DANFE.
+ */
+    Compra?: Compra;
 /**
  * Retenções federais totais da nota (IRRF, PIS/COFINS/CSLL retidos, Previdência). Gera a tag retTrib no XML.
  */
@@ -856,6 +1290,12 @@ export interface NotaFiscalEnvio {
  * Não informado (nulo) = o frete de cada item é usado como enviado.
  */
     ValorFrete?: number;
+/**
+ * Valor total do desconto da nota. Quando informado, é distribuído proporcionalmente entre os itens
+ * (proporção pelo ValorTotal de cada item), SUBSTITUINDO o ValorDesconto informado em cada produto.
+ * Não informado (nulo) = o desconto de cada item é usado como enviado.
+ */
+    ValorDesconto?: number;
 /**
  * Valor total esperado da nota (vNF), usado apenas para validação. Quando informado e diferente do
  * valor total calculado (produtos - descontos + frete + seguro + outras despesas + impostos que compõem o total),

@@ -15,6 +15,8 @@ import {
     ConsultarFaturasRetorno,
     ConsultarFaturaEnvio,
     ConsultarFaturaRetorno,
+    CodigoAgentRetorno,
+    ConsultarAgentRetorno,
 } from '../models';
 
 export class Empresa extends BrasilNFeRequest {
@@ -93,5 +95,30 @@ export class Empresa extends BrasilNFeRequest {
      */
     public async consultarFatura(envio: ConsultarFaturaEnvio): Promise<ConsultarFaturaRetorno> {
         return this.request<ConsultarFaturaRetorno, ConsultarFaturaEnvio>(envio, "ConsultarFatura");
+    }
+
+    /**
+     * Gera o código de pareamento do BrasilNFe Agent. Se já existir um, gera outro:
+     * o anterior deixa de valer e o Agent conectado com ele é desconectado.
+     * Usa só o token da empresa.
+     */
+    public async gerarCodigoAgent(): Promise<CodigoAgentRetorno> {
+        return this.request<CodigoAgentRetorno, string>("", "GerarCodigoAgent");
+    }
+
+    /**
+     * Revoga o código de pareamento do BrasilNFe Agent e desconecta o Agent.
+     * Usa só o token da empresa.
+     */
+    public async revogarCodigoAgent(): Promise<CodigoAgentRetorno> {
+        return this.request<CodigoAgentRetorno, string>("", "RevogarCodigoAgent");
+    }
+
+    /**
+     * Consulta se a empresa está pareada com o BrasilNFe Agent, se ele está conectado
+     * e qual certificado está usando. Usa só o token da empresa.
+     */
+    public async consultarAgent(): Promise<ConsultarAgentRetorno> {
+        return this.request<ConsultarAgentRetorno, string>("", "ConsultarAgent");
     }
 }

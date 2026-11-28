@@ -32,8 +32,15 @@ export interface EmpresaEnvio {
  * 1 - Simples Nacional
  * 2 - Simples Nacional - Exesso Sublimite
  * 3 - Regime Normal
+ * 4 - Microempreendedor Individual (MEI)
  */
     CRT?: number;
+/**
+ * Simples Nacional (CRT 1 ou 2) com opção pelo regime regular do IBS e da CBS (tpRegimeIBSCBS 1, NT 2026.005).
+ * Na NFCom já vale; na NF-e/NFC-e passa a valer quando a SEFAZ publicar o schema da NT 2026.005.
+ * Não informado na edição mantém o valor atual.
+ */
+    RegimeRegularIbsCbs?: boolean;
 /**
  * CNAE
  */

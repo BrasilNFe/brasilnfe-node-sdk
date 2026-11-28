@@ -1,9 +1,9 @@
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
     StatusSefazEnvio, Produto, PreVisualizarNotaFiscalEnvio, BuscarNotaFiscalServicoEnvio,
-    BuscarNotaFiscalEnvio, ConsultarCadastroEnvio, ConsultarLoteNFeEnvio, ConsultarNotaFiscalEnvio,
+    BuscarNotaFiscalEnvio, BuscarEventosEnvio, ConsultarCadastroEnvio, ConsultarLoteNFeEnvio, ConsultarNotaFiscalEnvio,
     StatusSefazRetorno, CalculoImpostosRetorno, PreVisualizarNotaFiscalRetorno,
-    NotaFiscalServicoRetorno, BuscarNotaFiscalRetorno, ConsultarCadastroRetorno,
+    NotaFiscalServicoRetorno, BuscarNotaFiscalRetorno, BuscarEventosRetorno, ConsultarCadastroRetorno,
     NotaFiscalLoteRetorno, SpedRetorno, ConsultarNotaFiscalRetorno
 } from '../models';
 
@@ -36,6 +36,14 @@ export class Consultas extends BrasilNFeRequest {
         return this.request<BuscarNotaFiscalRetorno, BuscarNotaFiscalEnvio>(envio, "ObterNotasFiscais");
     }
 
+    /**
+     * Busca os eventos autorizados (cancelamento, carta de correção, encerramento etc.) por período ou pela chave do documento.
+     * Pela chave, cada evento vem com o XML (Base64Xml); por período, o XML sai em obterArquivoEvento.
+     */
+    public async buscarEventos(envio: BuscarEventosEnvio): Promise<BuscarEventosRetorno> {
+        return this.request<BuscarEventosRetorno, BuscarEventosEnvio>(envio, "BuscarEventos");
+    }
+
     public async consultarCadastroSefaz(envio: ConsultarCadastroEnvio): Promise<ConsultarCadastroRetorno> {
         return this.request<ConsultarCadastroRetorno, ConsultarCadastroEnvio>(envio, "ConsultarCadastroSefaz");
     }
@@ -49,7 +57,7 @@ export class Consultas extends BrasilNFeRequest {
     }
 
     /**
-     * Consulta a situação de emissão de um documento (NF-e, NFC-e, CT-e, DC-e ou NFS-e) pela
+     * Consulta a situação de emissão de um documento (NF-e, NFC-e, CT-e, DC-e, NFCom ou NFS-e) pela
      * chave de acesso, pelo IdentificadorInterno enviado na emissão ou por Numero/Serie (com
      * ModeloDocumento). Com RetornarArquivos, devolve o XML e o documento auxiliar da nota autorizada.
      */

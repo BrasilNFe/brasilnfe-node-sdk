@@ -30,6 +30,7 @@ export interface PreVisualizarNotaFiscalEnvio {
  * Tipo do arquivo que deseja pré-visualizar (Padrão - 0)
  * 0 - XML
  * 1 - PDF
+ * 2 - PDF em Base64File e XML em Base64Xml na mesma chamada
  */
     TipoArquivo?: number;
 /**

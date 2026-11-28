@@ -3,6 +3,7 @@ import { Erros } from '../Outros/Erros';
 export interface ManifestoTransporteRetorno extends Erros {
     numero?: number;
     chave?: string;
+    numeroProtocolo?: string;
     tipoAmbiente?: string;
     codRespostaSefaz?: number;
 /**

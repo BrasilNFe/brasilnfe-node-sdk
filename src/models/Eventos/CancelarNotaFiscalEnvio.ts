@@ -1,6 +1,6 @@
 export interface CancelarNotaFiscalEnvio {
 /**
- * Chave de acesso de 44 dígitos da NF-e/NFC-e/CT-e/MDF-e/DC-e a cancelar.
+ * Chave de acesso de 44 dígitos da NF-e/NFC-e/CT-e/MDF-e/DC-e/NFCom a cancelar.
  * Obrigatório quando TipoDocumento = 0. Para NFS-e (TipoDocumento = 1) use NumeroNFSe.
  */
     ChaveNF?: string;
@@ -41,7 +41,7 @@ export interface CancelarNotaFiscalEnvio {
     CodCancelamentoNFSe?: number;
 /**
  * Tipo do documento fiscal a cancelar.
- * 0 - NF-e, NFC-e, CT-e, MDF-e, DC-e (usa ChaveNF de 44 dígitos)
+ * 0 - NF-e, NFC-e, CT-e, MDF-e, DC-e, NFCom (usa ChaveNF de 44 dígitos)
  * 1 - NFS-e (usa NumeroNFSe + CodCancelamentoNFSe + TipoAmbiente)
  */
     TipoDocumento?: number;

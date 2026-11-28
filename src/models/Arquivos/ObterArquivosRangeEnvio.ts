@@ -48,5 +48,17 @@ export interface ObterArquivosRangeEnvio {
  * 3 - Denegada
  */
     Situacoes?: number[];
+/**
+ * Filtra por modelo de documento. Vazio = todos (comportamento padrão). Combinável.
+ * 55 - NF-e
+ * 65 - NFC-e
+ * 10 - NFS-e
+ * 57 - CT-e
+ * 67 - CT-e OS
+ * 58 - MDF-e
+ * 99 - DC-e
+ * 62 - NFCom
+ */
+    ModelosDocumento?: number[];
 }
 

@@ -4,7 +4,7 @@
 [![License: ISC](https://img.shields.io/badge/license-ISC-yellow.svg?style=flat-square)](https://opensource.org/licenses/ISC)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?style=flat-square)](https://www.typescriptlang.org/)
 
-SDK oficial em **Node.js / TypeScript** para integração com a API da **[Brasil NFe](https://www.brasilnfe.com.br)**. Permite emitir, consultar, cancelar e gerenciar documentos fiscais eletrônicos (NF-e, NFC-e, CT-e, MDF-e, NFS-e, DC-e, NF3-e) e arquivos fiscais (SPED, Sintegra, FCI), de forma orientada a objetos com tipagem forte e serialização automática.
+SDK oficial em **Node.js / TypeScript** para integração com a API da **[Brasil NFe](https://www.brasilnfe.com.br)**. Permite emitir, consultar, cancelar e gerenciar documentos fiscais eletrônicos (NF-e, NFC-e, CT-e, MDF-e, NFS-e, DC-e, NFCom) e arquivos fiscais (SPED, Sintegra, FCI), de forma orientada a objetos com tipagem forte e serialização automática.
 
 > Equivalente em Node.js ao pacote [`brasilnfe/brasilnfe-php-sdk`](https://packagist.org/packages/brasilnfe/brasilnfe-php-sdk) (PHP).
 
@@ -33,6 +33,13 @@ SDK oficial em **Node.js / TypeScript** para integração com a API da **[Brasil
   - [13. Baixar XML / DANFE](#13-baixar-xml--danfe)
   - [14. Gerar SPED e Sintegra](#14-gerar-sped-e-sintegra)
   - [15. Gestão de empresas e certificados](#15-gestão-de-empresas-e-certificados)
+  - [16. Emitir NFCom (modelo 62)](#16-emitir-nfcom-modelo-62)
+  - [17. Emitir GNRE](#17-emitir-gnre)
+  - [18. MDF-e: manifestos em aberto, inclusão e encerramento](#18-mdf-e-manifestos-em-aberto-inclusão-e-encerramento)
+  - [19. Buscar eventos](#19-buscar-eventos)
+  - [20. ECONF e eventos da Reforma Tributária](#20-econf-e-eventos-da-reforma-tributária)
+  - [21. Pareamento do BrasilNFe Agent](#21-pareamento-do-brasilnfe-agent)
+- [Mudanças incompatíveis na 3.2.0](#mudanças-incompatíveis-na-320)
 - [Referência de Métodos](#referência-de-métodos)
 - [Tratamento de Erros](#tratamento-de-erros)
 - [Tabelas de Referência](#tabelas-de-referência)
@@ -60,7 +67,8 @@ O SDK cobre todos os módulos da API REST da Brasil NFe:
   - CT-e (modelo 57)
   - MDF-e (modelo 58)
   - DC-e (Declaração de Conteúdo)
-  - NF3-e / NF-e de Energia (`NFEnerCom`)
+  - NFCom (modelo 62: fatura de internet, TV por assinatura e telefonia)
+  - GNRE (Guia Nacional de Recolhimento de Tributos Estaduais)
   - Nota Fiscal Complementar
   - Envio em lote
 
@@ -69,12 +77,17 @@ O SDK cobre todos os módulos da API REST da Brasil NFe:
   - Carta de Correção (CC-e)
   - Inutilização de numeração
   - Manifestação do Destinatário
-  - Encerramento de MDF-e
+  - Encerramento de MDF-e e inclusão de condutor ou NF-e
+  - Conciliação Financeira (ECONF)
+  - Eventos da Reforma Tributária e Vinculação de Pagamento da NF-e/NFC-e
 
 - **Consultas**
   - Status SEFAZ
   - Consulta de Cadastro (IE/CNPJ)
   - Busca de notas por período
+  - Busca de eventos (por período ou pela chave)
+  - Consulta de documento e de lote
+  - MDF-e não encerrados do CNPJ
   - Pré-visualização de DANFE
   - Cálculo de impostos
 
@@ -88,11 +101,13 @@ O SDK cobre todos os módulos da API REST da Brasil NFe:
 - **Gestão**
   - Cadastro e edição de empresas
   - Envio e verificação de certificados digitais A1
+  - Numeração, assinatura e faturas
+  - Pareamento do BrasilNFe Agent
 
 ## Requisitos
 
 - Node.js **>= 16** (recomendado 18+)
-- TypeScript **>= 4.7** (opcional, mas recomendado — o SDK é escrito em TS)
+- TypeScript **>= 4.7** (opcional, mas recomendado - o SDK é escrito em TS)
 - Token de acesso válido do painel Brasil NFe
 
 ## Instalação
@@ -107,13 +122,13 @@ pnpm add brasilnfe
 
 ## Configuração Inicial
 
-A classe principal é `BrasilNFe`. Com um **Token** você já tem acesso a todos os módulos fiscais. O **UserToken** é opcional e só é necessário para o módulo de gestão de empresas/certificados.
+A classe principal é `BrasilNFe`. Com um **Token** você já tem acesso a todos os módulos fiscais. O **UserToken** é opcional: só o cadastro e a listagem de empresas dependem dele. O pareamento do BrasilNFe Agent e a troca de certificado usam só o Token.
 
 ```ts
 import { BrasilNFe } from 'brasilnfe';
 
 const token     = 'SEU_TOKEN_AQUI';   // Token da empresa (obrigatório)
-const userToken = 'SEU_USER_TOKEN';   // Token do usuário (opcional, p/ Empresa)
+const userToken = 'SEU_USER_TOKEN';   // Token do usuário (opcional, p/ cadastro de empresas)
 
 const bnfe = new BrasilNFe(token, userToken);
 
@@ -130,11 +145,11 @@ A instância `BrasilNFe` agrega cinco módulos públicos:
 
 | Módulo      | Propriedade         | Classe      | Responsabilidade |
 |-------------|---------------------|-------------|------------------|
-| Nota Fiscal | `bnfe.notaFiscal`   | `NotaFiscal`| Emissão de NF-e, NFC-e, NFS-e, CT-e, MDF-e, DC-e, NF3-e, lote e complementar |
-| Eventos     | `bnfe.eventos`      | `Eventos`   | Cancelamento, CC-e, inutilização, manifestação, encerramento de MDF-e |
-| Consultas   | `bnfe.consultas`    | `Consultas` | Status SEFAZ, busca, cadastro, cálculo de impostos |
+| Nota Fiscal | `bnfe.notaFiscal`   | `NotaFiscal`| Emissão de NF-e, NFC-e, NFS-e, CT-e, MDF-e, DC-e, NFCom, GNRE, lote e complementar; MDF-e não encerrados |
+| Eventos     | `bnfe.eventos`      | `Eventos`   | Cancelamento, CC-e, inutilização, manifestação, encerramento e inclusão no MDF-e, ECONF, eventos da Reforma Tributária |
+| Consultas   | `bnfe.consultas`    | `Consultas` | Status SEFAZ, busca de notas e de eventos, cadastro, lote, cálculo de impostos |
 | Arquivos    | `bnfe.arquivos`     | `Arquivos`  | XML, DANFE, SPED, Sintegra, FCI |
-| Empresa     | `bnfe.empresa`      | `Empresa`   | Cadastro de empresas e certificados (requer `userToken`) |
+| Empresa     | `bnfe.empresa`      | `Empresa`   | Empresas, certificados, numeração, assinatura e BrasilNFe Agent (cadastro de empresas requer `userToken`) |
 
 Estrutura de diretórios:
 
@@ -166,12 +181,11 @@ import { BrasilNFe, StatusSefazEnvio } from 'brasilnfe';
 const bnfe = new BrasilNFe('SEU_TOKEN');
 
 const req: StatusSefazEnvio = {
-    ModeloDocumento: 55,
-    TipoAmbiente: 2, // homologação
+    ModeloDocumento: 55, // 55 = NF-e, 65 = NFC-e, 62 = NFCom
 };
 
 const resp = await bnfe.consultas.consultarStatusSefaz(req);
-console.log(resp.StatusSefaz?.DsStatusRespostaSefaz ?? 'indisponível');
+console.log(resp.DsStatusRespostaSefaz ?? 'indisponível');
 ```
 
 ## Exemplos
@@ -251,16 +265,19 @@ try {
     if (resp.ReturnNF?.Ok) {
         console.log('✅ NF-e autorizada!');
         console.log('Chave:     ', resp.ReturnNF.ChaveNF);
-        console.log('Protocolo: ', resp.ReturnNF.Numero);
+        console.log('Protocolo: ', resp.ReturnNF.NumeroProtocolo);
         console.log('PDF:       ', resp.Base64File ? 'recebido' : 'não gerado');
     } else {
         console.log('⚠️  Rejeitada:', resp.ReturnNF?.DsStatusRespostaSefaz);
-        resp.erros?.forEach(e => console.log(` - [${e.codigo}] ${e.descricao}`));
+        if (resp.Error) console.log(' -', resp.Error);
+        resp.Avisos?.forEach(a => console.log(' - aviso:', a));
     }
 } catch (err: any) {
     console.error('❌ Erro de comunicação:', err.message);
 }
 ```
+
+Outros grupos da NF-e: `Retirada` (local de retirada), `Compra` (nota de empenho, pedido e contrato), `PagamentosVinculados` (transações já iniciadas, NT 2026.006) e, no produto, `Medicamento` (grupo med), `CodAtividadeSN` e `ValorUnitarioLiquido`.
 
 ### 2. Emitir NFC-e (modelo 65)
 
@@ -331,7 +348,11 @@ const lote: NotaFiscalLoteEnvio = {
 };
 
 const resp = await bnfe.notaFiscal.enviarNotaFiscalLote(lote);
-console.log('Chave da 1ª nota:', resp.ReturnNF?.ChaveNF);
+console.log('Lote:', resp.CodLote, '-', resp.DsStatusLote);
+
+// O lote é processado em segundo plano: acompanhe pelo CodLote até StatusLote 4 (finalizado) ou 5 (finalizado com erro).
+const lote2 = await bnfe.consultas.consultarLoteNFe({ CodLote: resp.CodLote });
+lote2.Notas?.forEach(n => console.log(n.IdentificadorInterno, n.ReturnNF?.ChaveNF, n.ReturnNF?.DsStatusRespostaSefaz));
 ```
 
 ### 4. Emitir NFS-e
@@ -407,7 +428,7 @@ const cancel: CancelarNotaFiscalEnvio = {
     ChaveNF: '35230100000000000000550010000000011000000000',
     NumeroProtocolo: '135230000000000',
     Justificativa: 'Erro de digitação no valor do produto',
-    TipoAmbienteNFSe: 2,
+    TipoAmbiente: 2,
 };
 
 const resp = await bnfe.eventos.cancelarNotaFiscal(cancel);
@@ -465,9 +486,9 @@ await bnfe.eventos.manifestarNotaFiscal(evt);
 ```ts
 import { StatusSefazEnvio } from 'brasilnfe';
 
-const req: StatusSefazEnvio = { TipoAmbiente: 2, ModeloDocumento: 55 };
+const req: StatusSefazEnvio = { ModeloDocumento: 55 };
 const resp = await bnfe.consultas.consultarStatusSefaz(req);
-console.log(resp.StatusSefaz?.DsStatusRespostaSefaz);
+console.log(resp.DsTipoAmbiente, resp.DsStatusRespostaSefaz);
 ```
 
 ### 12. Buscar notas por período
@@ -521,7 +542,7 @@ console.log(recibo.Transmitido, recibo.NumeroProtocolo, recibo.ChaveTransmissao)
 
 ### 15. Gestão de empresas e certificados
 
-> Requer `userToken` no construtor de `BrasilNFe`.
+> O cadastro e a listagem de empresas pedem o `userToken` no construtor de `BrasilNFe`.
 
 ```ts
 import { BrasilNFe, EmpresaEnvio, CertificadoEnvio } from 'brasilnfe';
@@ -531,15 +552,15 @@ const bnfe = new BrasilNFe('TOKEN', 'USER_TOKEN');
 
 // Cadastro
 const empresa: EmpresaEnvio = {
-    Cnpj: '00000000000191',
+    CNPJ: '00000000000191',
     RzSocial: 'EMPRESA EXEMPLO LTDA',
-    Crt: 1,                         // 1=Simples, 3=Regime Normal
+    CRT: 1,                         // 1=Simples, 3=Regime Normal, 4=MEI
 };
 await bnfe.empresa.adicionarEmpresa(empresa);
 
 // Certificado A1
 const cert: CertificadoEnvio = {
-    Base64Certificado: readFileSync('certificado.pfx').toString('base64'),
+    Base64CertificateFile: readFileSync('certificado.pfx').toString('base64'),
     Senha: 'senha-do-pfx',
 };
 await bnfe.empresa.alterarCertificado(cert);
@@ -548,20 +569,233 @@ await bnfe.empresa.alterarCertificado(cert);
 const empresas = await bnfe.empresa.buscarTodasEmpresas();
 ```
 
+### 16. Emitir NFCom (modelo 62)
+
+Nota Fiscal Fatura de Serviço de Comunicação Eletrônica, usada por provedores de internet, TV por assinatura e telefonia. A SEFAZ autoriza na hora (síncrono) e o retorno traz o XML e o DANFE-COM. A empresa precisa estar credenciada para NFCom na UF, inclusive em homologação.
+
+```ts
+import { NFComEnvio } from 'brasilnfe';
+
+const nfcom: NFComEnvio = {
+    TipoAmbiente: 2,
+    Destinatario: {
+        CpfCnpj: '12345678909',
+        Nome: 'JOSÉ DA SILVA',
+        Endereco: { Logradouro: 'AV IPIRANGA', Numero: '200', Bairro: 'AZENHA', CodMunicipio: '4314902', Municipio: 'PORTO ALEGRE', Uf: 'RS', Cep: '90160090' },
+        Contato: { Email: 'jose@email.com' },
+    },
+    Assinante: {
+        Codigo: 'CLI-000123',
+        TipoAssinante: 3,               // 3 = Residencial/Pessoa física
+        TipoServico: 4,                 // 4 = Provimento de acesso à internet
+        NumeroContrato: 'CT-2026-0001',
+        DataInicioContrato: '2026-01-15',
+    },
+    Itens: [
+        {
+            Codigo: 'PLANO300',
+            Descricao: 'Plano fibra 300 Mega',
+            CodClassificacao: '0400501', // cClass: comunicação multimídia (SCM)
+            CFOP: 5307,
+            ValorUnitario: 99.90,
+            Impostos: {
+                ICMS: { CodSituacaoTributaria: '00', Aliquota: 17 },
+                PIS: { CodSituacaoTributaria: '01', Aliquota: 0.65 },
+                COFINS: { CodSituacaoTributaria: '01', Aliquota: 3 },
+            },
+        },
+    ],
+    Fatura: {
+        Competencia: '202611',
+        DataVencimento: '2026-11-20',
+        LinhaDigitavel: '23790123456000012345678901234567898750000011623',
+        PixCopiaECola: '00020101021226850014br.gov.bcb.pix...',
+    },
+};
+
+const resp = await bnfe.notaFiscal.enviarNFCom(nfcom);
+
+if (resp.status === 1) {
+    console.log(`Chave: ${resp.chave} - Protocolo: ${resp.protocolo}`);
+    // XML e DANFE-COM em base64: resp.base64Xml e resp.base64DANFECOM
+} else {
+    resp.erros?.forEach(e => console.log(`[${e.codigo}] ${e.descricao}`));
+}
+```
+
+- Empresa do Simples Nacional: sem `ICMS` informado, o item sai como ICMSSN (CST 90).
+- Provimento de acesso à internet (cClass 0400401) e serviço de valor adicionado não têm ICMS (Súmula 334 do STJ): marque `SemICMS` no item, sem CFOP.
+- Com o grupo de tributação do painel (tipo Comunicação/NFCom), informe só `CodTributacao` no item: cClass, CFOP, ICMS, PIS, COFINS e IBS/CBS vêm do cadastro.
+- `Impostos.IBSCBS` usa a interface `CteIBSCBS`, a mesma do CT-e (8 campos; o `IBSCBS` da NF-e tem campos que a NFCom não usa). Sem ela, a empresa do regime normal sai com cClassTrib 000001 e as alíquotas de 2026.
+- `Finalidade` 3 (substituição, com `Substituicao`) e 4 (ajuste, com `ChaveNFComAnterior`/`ItemAnterior` em todos os itens); `TipoFaturamento` 1 (centralizado) e 2 (cofaturamento).
+- Cancelamento: `bnfe.eventos.cancelarNotaFiscal` com a chave (`TipoDocumento: 0`). Consulta: `bnfe.consultas.consultarNotaFiscal` com `ModeloDocumento: 62`.
+
+### 17. Emitir GNRE
+
+A guia é gerada no Portal GNRE em segundo plano: `enviarGnre` volta com `status` 3 (processando) e a linha digitável, o PIX e o PDF saem em `consultarGnre` (cerca de 1 minuto depois) ou no webhook `gnre.processada`. O emitente é sempre a empresa do token.
+
+```ts
+import { GnreEnvio } from 'brasilnfe';
+
+// Regras da UF: receitas aceitas e os campos que cada uma exige
+const config = await bnfe.notaFiscal.consultarConfiguracaoGnre({ TipoAmbiente: 2, Uf: 'SP', Receita: '100102' });
+console.log(config.Receitas?.[0]?.TiposDocumentoOrigem);
+
+const gnre: GnreEnvio = {
+    TipoAmbiente: 2,                    // 2 = guia de teste, não deve ser paga
+    IdentificadorInterno: 'GNRE-0001',
+    UfFavorecida: 'SP',
+    DataPagamento: '2026-11-30',
+    Itens: [
+        {
+            Receita: '100102',          // ICMS consumidor final não contribuinte outra UF por operação
+            TipoDocumentoOrigem: '10',  // código da UF, ver TiposDocumentoOrigem da configuração
+            DocumentoOrigem: '35261100000000000000550010000000011000000000',
+            DataVencimento: '2026-11-30',
+            ValorPrincipal: 120.50,
+        },
+    ],
+};
+
+const envio = await bnfe.notaFiscal.enviarGnre(gnre);
+const guia = await bnfe.notaFiscal.consultarGnre({ Id: envio.Id, TipoAmbiente: 2 });
+
+if (guia.status === 1) {
+    console.log(guia.LinhaDigitavel, guia.PixCopiaECola); // PDF em guia.Base64Pdf
+} else if (guia.status === 2) {
+    guia.erros?.forEach(e => console.log(`[${e.codigo}] ${e.descricao}`));
+}
+```
+
+### 18. MDF-e: manifestos em aberto, inclusão e encerramento
+
+```ts
+const chaveMdfe = '31261100000000000000580010000000011000000000';
+
+// MDF-e autorizados e ainda não encerrados do CNPJ, inclusive os emitidos por outro sistema
+const abertos = await bnfe.notaFiscal.consultarManifestosNaoEncerrados({ tipoAmbiente: 2 });
+abertos.manifestos?.forEach(m => console.log(m.chave, m.numeroProtocolo));
+
+// Inclusão de condutor (evento 110114)
+await bnfe.eventos.incluirManifestoTransporte({
+    tipoAmbiente: 2,
+    chave: chaveMdfe,
+    condutor: { nome: 'JOAO DA SILVA', cpf: '12345678909' },
+});
+
+// Inclusão de NF-e (evento 110115): um evento por chamada
+await bnfe.eventos.incluirManifestoTransporte({
+    tipoAmbiente: 2,
+    chave: chaveMdfe,
+    carregamento: { codMunicipio: 3106200 },
+    descarregamentos: [{ codMunicipio: 3550308, chaveDfe: '35261100000000000000550010000000021000000000' }],
+});
+
+// Encerramento (definitivo). Sem codMunicipio, vale o último município de descarga.
+await bnfe.eventos.encerrarManifestoTransporte({
+    tipoAmbiente: 2,
+    chave: chaveMdfe,
+    codMunicipio: 3550308,
+    uf: 'SP',
+    dataEncerramento: '2026-11-27',
+});
+```
+
+No `ManifestoTransporteEnvio`, o grupo `proprietario` (em `rodoviario` e em cada reboque) é para veículo de terceiro, e o CPF ou CNPJ do responsável pelo CIOT vai em `CIOT.cpfCnpj`.
+
+### 19. Buscar eventos
+
+```ts
+// Pela chave: todos os eventos do documento, cada um com o XML em Base64Xml
+const doDocumento = await bnfe.consultas.buscarEventos({
+    TipoAmbiente: 1,
+    Chave: '35261100000000000000550010000000011000000000',
+});
+
+// Por período: o XML de cada evento sai em obterArquivoEvento com a Chave e o NuProtocolo
+const cancelamentos = await bnfe.consultas.buscarEventos({
+    TipoAmbiente: 1,
+    DtInicio: '2026-11-01T00:00:00',
+    DtFim: '2026-11-27T23:59:59',
+    TipoEvento: 110111, // só cancelamentos; sem ele, todos os tipos
+});
+cancelamentos.Eventos?.forEach(e => console.log(e.Chave, e.ModeloDocumento, e.NuProtocolo, e.DtEvento));
+```
+
+### 20. ECONF e eventos da Reforma Tributária
+
+```ts
+const chave = '35261100000000000000550010000000011000000000';
+
+// Conciliação Financeira (ECONF, 110750). Com Cancelar: true e NumeroProtocoloEconf, cancela (110751).
+await bnfe.eventos.enviarEconf({
+    TipoAmbiente: 2,
+    Chave: chave,
+    Pagamentos: [{ FormaPagamento: '17', Valor: 300.00, DataPagamento: '2026-11-27' }],
+});
+
+// Vinculação Pagamento (110300, NT 2026.006): um pagamento por evento
+await bnfe.eventos.enviarEvento({
+    TipoAmbiente: 2,
+    Chave: chave,
+    TipoEvento: 110300,
+    PagamentoVinculado: { IdTransacao: 'E00000000202611271200abcdef123456', MeioPagamento: '17', CnpjRecebedor: '00000000000191', CnpjBasePsp: '00000000' },
+});
+
+// Informação de efetivo pagamento integral (112110)
+await bnfe.eventos.enviarEvento({ TipoAmbiente: 2, Chave: chave, TipoEvento: 112110, IndicadorQuitacao: 1 });
+```
+
+Os códigos aceitos em `TipoEvento` e os campos que cada um usa estão no JSDoc de `EventoNFeEnvio`.
+
+### 21. Pareamento do BrasilNFe Agent
+
+Os três métodos usam só o token da empresa.
+
+```ts
+import { BrasilNFe } from 'brasilnfe';
+
+const bnfe = new BrasilNFe('TOKEN');
+
+// Gera o código para informar no Agent. Gerar outro invalida o anterior e desconecta o Agent que o usava.
+const { Codigo } = await bnfe.empresa.gerarCodigoAgent();
+
+const agent = await bnfe.empresa.consultarAgent();
+console.log(agent.Pareado, agent.Online, agent.Versao, agent.Maquina, agent.CertificadoTitular, agent.CertificadoValidade);
+
+// Revoga o código e desconecta o Agent
+await bnfe.empresa.revogarCodigoAgent();
+```
+
+## Mudanças incompatíveis na 3.2.0
+
+- **NF3-e / EnerCom removida.** Saíram os métodos `notaFiscal.enviarNFEnerCom` e `arquivos.obterArqEnerCom` e os tipos `NFEnerComEnvio`, `NFEnerComRetorno`, `ArqEnerComEnvio`, `ArqEnerComRetorno`, `EnerComProduto`, `Energia`, `Comunicao` e `Destinatario`. A API não tem mais os endpoints `EnviarNFEnerCom` e `ObterArquivoNFEnerCom`, então essas chamadas já falhavam; agora o erro aparece na compilação. Para a fatura de comunicação use `enviarNFCom` (NFCom, modelo 62).
+- **GNRE no formato atual.** `GnreEnvio` passou a ter `IdentificadorInterno`, `UfFavorecida`, `DataPagamento` e `Itens` (`GnreItem`). O formato antigo (`GnreGuia` com `Favorecido`) não é aceito pela API e os dois tipos foram removidos.
+- **`enviarNotaFiscalLote`** devolve `NotaFiscalLoteRetorno` (`CodLote`, `StatusLote`, `Notas`...), que é o que a API responde. Antes o tipo era `NotaFiscalRetorno`, cujos campos nunca vinham preenchidos.
+- **`CIOT.cnpj` removido.** Use `CIOT.cpfCnpj`, como no SDK .NET. A API ainda aceita `cnpj` e `cpf` no JSON, mas o tipo só tem o nome atual.
+- **IBS/CBS do CT-e e da NFCom** usam o tipo `CteIBSCBS`, com os 8 campos que esses documentos aceitam, em vez do `IBSCBS` da NF-e.
+- **`bnfe.empresa`** existe mesmo sem `userToken`, como no SDK .NET (antes lançava erro). Os métodos que dependem do usuário devolvem o erro da própria API.
+
 ## Referência de Métodos
+
+São 60 métodos, todos `async` (`Promise`): 12 em `notaFiscal`, 8 em `eventos`, 10 em `consultas`, 12 em `arquivos` e 18 em `empresa`.
 
 ### `notaFiscal`
 
 | Método | Endpoint | Payload | Retorno |
 |--------|----------|---------|---------|
 | `enviarNotaFiscal` | `EnviarNotaFiscal` | `NotaFiscalEnvio` | `NotaFiscalRetorno` |
-| `enviarNotaFiscalLote` | `EnviarNotaFiscalLote` | `NotaFiscalLoteEnvio` | `NotaFiscalRetorno` |
+| `enviarNotaFiscalLote` | `EnviarNotaFiscalLote` | `NotaFiscalLoteEnvio` | `NotaFiscalLoteRetorno` |
 | `enviarNotaFiscalServico` | `EnviarNotaFiscalServico` | `NotaFiscalServicoEnvio` | `NotaFiscalServicoRetorno` |
 | `enviarManifestoTransporte` | `EnviarManifestoTransporte` | `ManifestoTransporteEnvio` | `ManifestoTransporteRetorno` |
-| `enviarNFEnerCom` | `EnviarNFEnerCom` | `NFEnerComEnvio` | `NFEnerComRetorno` |
+| `consultarManifestosNaoEncerrados` | `ConsultarManifestosNaoEncerrados` | `ConsultarManifestosNaoEncerradosEnvio` | `ManifestosNaoEncerradosRetorno` |
+| `enviarNFCom` | `EnviarNFCom` | `NFComEnvio` | `NFComRetorno` |
 | `enviarNotaFiscalComplementar` | `EnviarNotaFiscalComplementar` | `NotaFiscalComplementarEnvio` | `NotaFiscalRetorno` |
 | `enviarConhecimentoTransporte` | `EnviarConhecimentoTransporte` | `CTeEnvio` | `CTeRetorno` |
 | `enviarDeclaracaoConteudo` | `EnviarDeclaracaoConteudo` | `DCeEnvio` | `DCeRetorno` |
+| `enviarGnre` | `EnviarGnre` | `GnreEnvio` | `GnreRetorno` |
+| `consultarGnre` | `ConsultarGnre` | `ConsultarGnreEnvio` | `GnreRetorno` |
+| `consultarConfiguracaoGnre` | `ConsultarConfiguracaoGnre` | `ConsultarConfiguracaoGnreEnvio` | `ConsultarConfiguracaoGnreRetorno` |
 
 ### `eventos`
 
@@ -572,6 +806,9 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | `inutilizarNumeracao` | `InutilizarNumeracao` | `InutilizarNumeracaoEnvio` | `EventoNotaFiscalRetorno` |
 | `manifestarNotaFiscal` | `ManifestarNotaFiscal` | `ManifestarNotaFiscalEnvio` | `EventoNotaFiscalRetorno` |
 | `encerrarManifestoTransporte` | `EncerrarManifestoTransporte` | `EncerrarManifestoTransporteEnvio` | `EventoNotaFiscalRetorno` |
+| `incluirManifestoTransporte` | `IncluirManifestoTransporte` | `IncluirManifestoTransporteEnvio` | `EventoNotaFiscalRetorno` |
+| `enviarEconf` | `EnviarEconf` | `EconfEnvio` | `EventoNotaFiscalRetorno` |
+| `enviarEvento` | `EnviarEvento` | `EventoNFeEnvio` | `EventoNotaFiscalRetorno` |
 
 ### `consultas`
 
@@ -582,9 +819,11 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | `preVisualizarNotaFiscal` | `PreVisualizarNotaFiscal` | `PreVisualizarNotaFiscalEnvio` | `PreVisualizarNotaFiscalRetorno` |
 | `buscarNotaFiscalServico` | `BuscarNotaFiscalServico` | `BuscarNotaFiscalServicoEnvio` | `NotaFiscalServicoRetorno` |
 | `obterNotasFiscais` | `ObterNotasFiscais` | `BuscarNotaFiscalEnvio` | `BuscarNotaFiscalRetorno` |
+| `buscarEventos` | `BuscarEventos` | `BuscarEventosEnvio` | `BuscarEventosRetorno` |
 | `consultarCadastroSefaz` | `ConsultarCadastroSefaz` | `ConsultarCadastroEnvio` | `ConsultarCadastroRetorno` |
 | `buscarArquivoSped` | `BuscarArquivoSped/?codigo=` | `string` (código) | `SpedRetorno` |
 | `consultarLoteNFe` | `ConsultarLoteNFe` | `ConsultarLoteNFeEnvio` | `NotaFiscalLoteRetorno` |
+| `consultarNotaFiscal` | `ConsultarNotaFiscal` | `ConsultarNotaFiscalEnvio` | `ConsultarNotaFiscalRetorno` |
 
 ### `arquivos`
 
@@ -594,7 +833,8 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | `validarArquivoSintegra` | `ValidarArquivoSintegra` | `SintegraValidarEnvio` | `SintegraRetorno` |
 | `transmitirArquivoSintegra` | `TransmitirArquivoSintegra` | `SintegraTransmitirEnvio` | `SintegraRetorno` |
 | `gerarArquivoFci` | `GerarArquivoFci` | `FciEnvio` | `FciRetorno` |
-| `obterArqEnerCom` | `ObterArquivoNFEnerCom` | `ArqEnerComEnvio` | `ArqEnerComRetorno` |
+| `transmitirArquivoFci` | `TransmitirArquivoFci` | `FciTransmitirEnvio` | `FciRetorno` |
+| `consultarFci` | `ConsultarFci` | `FciConsultarEnvio` | `FciConsultarRetorno` |
 | `gerarArquivoSped` | `GerarArquivoSped` | `SpedEnvio` | `SpedRetorno` |
 | `unificarArquivoSped` | `UnificarArquivoSped` | `UnificarSpedEnvio` | `SpedRetorno` |
 | `recriarArquivoSped` | `RecriarArquivoSped/?codigo=` | `string` (código) | `SpedRetorno` |
@@ -604,6 +844,8 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 
 **SINTEGRA:** o retorno de `gerarArquivoSintegra` já vem validado com as regras do Validador SINTEGRA oficial 5.4.0: `Valido` é verdadeiro quando não há nenhuma Rejeição (advertências não impedem a entrega) e `Criticas` traz cada crítica com linha, registro, campo, mensagem e se é Rejeição. `validarArquivoSintegra` faz a mesma validação em qualquer arquivo SINTEGRA pronto (Convênio 57/95, estrutura 3). `transmitirArquivoSintegra` (ou `Transmitir: true` no `gerarArquivoSintegra`) valida e, sem Rejeição, entrega o arquivo à SEF/MG pelo TED, devolvendo `NumeroProtocolo`, `DataTransmissao`, `HoraTransmissao`, `ProtocoloSintegra` e `ChaveTransmissao`. Só para contribuinte de MG; não há homologação, a entrega é oficial e o mesmo arquivo enviado de novo devolve o primeiro recibo.
 
+**FCI:** `transmitirArquivoFci` valida o TXT como o Validador FCI 2.2.10 da SEFAZ-SP, assina com o e-CNPJ da empresa e transmite ao TED da SEFAZ-SP. A transmissão é irreversível (a FCI não se cancela nem se retifica) e o mesmo arquivo enviado de novo devolve o protocolo do primeiro envio. `consultarFci` recebe o `NumeroProtocolo`; a SEFAZ-SP valida o arquivo de 1 a 2 horas depois da transmissão e, antes disso, volta `Processado = false`. O resultado traz as fichas com `NumeroFci` (o nFCI da NF-e) e `CodigoSituacao`: 100 gerada; 200 rejeitada por NCM inexistente; 300 gerada com unidade não cadastrada; 400 rejeitada por valores ou conteúdo de importação inconsistentes.
+
 ### `empresa`
 
 | Método | Endpoint | Payload | Retorno |
@@ -612,16 +854,20 @@ const empresas = await bnfe.empresa.buscarTodasEmpresas();
 | `verificarCertificado` | `VerifyCertificate` | `CertificadoEnvio` | `CertificadoRetorno` |
 | `adicionarEmpresa` | `AdicionarEmpresa` | `EmpresaEnvio` | `EmpresaRetorno` |
 | `editarEmpresa` | `EditarEmpresa` | `EmpresaEnvio` | `EmpresaRetorno` |
-| `deletarEmpresa` | `DeletarEmpresa` | — | `EmpresaRetorno` |
-| `buscarEmpresa` | `BuscarEmpresa` | — | `EmpresaEnvio` |
-| `buscarTodasEmpresas` | `BuscarTodasEmpresas` | — | `EmpresaEnvio[]` |
-| `gerarLinkAtivacao` | `GerarLinkAtivacao` | — | `string` (URL Fintely) |
-| `consultarNumeracao` | `ConsultarNumeracao` | — | `ConsultarNumeracaoRetorno` |
+| `deletarEmpresa` | `DeletarEmpresa` | - | `EmpresaRetorno` |
+| `buscarEmpresa` | `BuscarEmpresa` | - | `EmpresaEnvio` |
+| `buscarTodasEmpresas` | `BuscarTodasEmpresas` | - | `EmpresaEnvio[]` |
+| `gerarLinkAtivacao` | `GerarLinkAtivacao` | - | `string` (URL Fintely) |
+| `consultarNumeracao` | `ConsultarNumeracao` | - | `ConsultarNumeracaoRetorno` |
 | `atualizarNumeracao` | `AtualizarNumeracao` | `Numeracao` | `AtualizarNumeracaoRetorno` |
 | `ativarAssinatura` | `AtivarAssinatura` | `AtivarAssinaturaEnvio` (opcional) | `AtivarAssinaturaRetorno` |
 | `cancelarAssinatura` | `CancelarAssinatura` | `CancelarAssinaturaEnvio` | `CancelarAssinaturaRetorno` |
-| `consultarServicos` | `ConsultarServicos` | — | `ConsultarServicosRetorno` |
-| `consultarFaturas` | `ConsultarFaturas` | — | `ConsultarFaturasRetorno` |
+| `consultarServicos` | `ConsultarServicos` | - | `ConsultarServicosRetorno` |
+| `consultarFaturas` | `ConsultarFaturas` | - | `ConsultarFaturasRetorno` |
+| `consultarFatura` | `ConsultarFatura` | `ConsultarFaturaEnvio` | `ConsultarFaturaRetorno` |
+| `gerarCodigoAgent` | `GerarCodigoAgent` | - | `CodigoAgentRetorno` |
+| `revogarCodigoAgent` | `RevogarCodigoAgent` | - | `CodigoAgentRetorno` |
+| `consultarAgent` | `ConsultarAgent` | - | `ConsultarAgentRetorno` |
 
 ## Tratamento de Erros
 
@@ -630,22 +876,21 @@ O SDK rejeita a `Promise` com `Error` em dois casos:
 1. **Falha de comunicação** (timeout, DNS, TLS).
 2. **Resposta HTTP fora de 2xx**.
 
-Rejeições da SEFAZ **não** lançam exceção — elas vêm dentro do objeto de retorno. Sempre verifique `ReturnNF?.Ok` (e os campos `Error` / `Avisos` / `erros` nos retornos que herdam de `Erros` / `NewError`).
+Rejeições da SEFAZ **não** lançam exceção - elas vêm dentro do objeto de retorno. Sempre verifique `ReturnNF?.Ok` (e os campos `Error` / `Avisos` / `erros` nos retornos que herdam de `Erros` / `NewError`).
 
 ```ts
 try {
     const resp = await bnfe.notaFiscal.enviarNotaFiscal(nf);
 
-    if (!resp.ReturnNF?.Ok) {
+    if (resp.ReturnNF?.Ok) {
+        console.log('Autorizada: chave', resp.ReturnNF.ChaveNF);
+    } else {
         console.log(`Rejeitada [${resp.ReturnNF?.CodStatusRespostaSefaz}] `
                   + `${resp.ReturnNF?.DsStatusRespostaSefaz}`);
 
         if (resp.Error) console.log('Erro:', resp.Error);
         resp.Avisos?.forEach(a => console.log('Aviso:', a));
-        return;
     }
-
-    console.log('Autorizada: chave', resp.ReturnNF.ChaveNF);
 } catch (err: any) {
     console.error('Falha na integração Brasil NFe:', err.message);
 }
@@ -660,7 +905,9 @@ try {
 | 55 | NF-e |
 | 57 | CT-e |
 | 58 | MDF-e |
+| 62 | NFCom |
 | 65 | NFC-e |
+| 99 | DC-e |
 
 ### `TipoAmbiente`
 
@@ -718,7 +965,7 @@ try {
 | 03 | Cartão de Crédito |
 | 04 | Cartão de Débito |
 | 05 | Crediário / Private Label |
-| 10–13 | Vales (Alimentação, Refeição, Presente, Combustível) |
+| 10-13 | Vales (Alimentação, Refeição, Presente, Combustível) |
 | 14 | Duplicata Mercantil |
 | 15 | Boleto Bancário |
 | 16 | Depósito Bancário |
@@ -738,20 +985,21 @@ try {
 | 3 | Desconhecimento da Operação |
 | 4 | Operação não Realizada |
 
-### `Crt` (Empresa)
+### `CRT` (Empresa)
 
 | Código | Regime |
 |--------|--------|
 | 1 | Simples Nacional |
-| 2 | Simples Nacional — Excesso de sublimite |
+| 2 | Simples Nacional - Excesso de sublimite |
 | 3 | Regime Normal |
+| 4 | Microempreendedor Individual (MEI) |
 
 ## Ambientes
 
 - **Homologação**: envie `TipoAmbiente: 2` em cada requisição. Ideal para testes; nenhuma nota tem validade fiscal.
-- **Produção**: `TipoAmbiente: 1`. A partir daqui a nota é real — o usuário e CNPJ precisam estar devidamente autorizados no painel Brasil NFe e com certificado digital A1 válido.
+- **Produção**: `TipoAmbiente: 1`. A partir daqui a nota é real - o usuário e CNPJ precisam estar devidamente autorizados no painel Brasil NFe e com certificado digital A1 válido.
 
-A URL base padrão é `https://api.brasilnfe.com.br/services/` — a mesma para homologação e produção. O ambiente é sempre determinado pelo campo do payload.
+A URL base padrão é `https://api.brasilnfe.com.br/services/` - a mesma para homologação e produção. O ambiente é sempre determinado pelo campo do payload.
 
 ## Como o SDK serializa o payload
 
@@ -767,12 +1015,12 @@ O SDK usa `axios` configurado em `BrasilNFeRequest`:
   Accept:          application/json
   Token:           <seu token>
   UserToken:       <user token, se houver>
-  Package-Version: 1.22.3
+  Package-Version: <versão do pacote, lida do package.json>
   Package-Type:    node.js
   ```
 
 - Timeout padrão: **300s** (5 minutos).
-- Arquivos binários (XML/DANFE) são devolvidos em `Buffer` — o SDK decodifica o base64 automaticamente.
+- Arquivos binários (XML/DANFE) são devolvidos em `Buffer` - o SDK decodifica o base64 automaticamente.
 
 ## Utilitário BrasilNFeHelper
 
@@ -801,4 +1049,4 @@ Distribuído sob a licença **ISC**.
 - **E-mail:** contato@brasilnfe.com.br
 - **WhatsApp:** [+55 (31) 9 7168-5947](https://wa.me/5531971685947)
 
-Desenvolvido por **BRASIL NFE LTDA** — CNPJ 39.658.743/0001-99.
+Desenvolvido por **BRASIL NFE LTDA** - CNPJ 39.658.743/0001-99.

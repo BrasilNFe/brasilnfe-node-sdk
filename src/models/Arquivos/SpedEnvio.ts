@@ -27,6 +27,11 @@ export interface SpedEnvio {
     EfdPisCofinsInfo?: EfdPisCofinsInfo;
     Contador?: Contador;
     DFes?: SpedDFe[];
+/**
+ * Regras de ajuste do SPED ICMS/IPI (C195/C197 e 1921), aplicadas sozinhas às NF-e (modelo 55) do período, emitidas ou importadas.
+ * Quando não informado, valem as regras cadastradas para a empresa no painel. Lista vazia desliga as regras.
+ */
+    RegrasAjuste?: RegraAjusteFiscal[];
     AjusteImpostos?: SpedAjusteImposto[];
 /**
  * Incluido até 12/2022
@@ -79,6 +84,11 @@ export interface EfdIcmsIpiInfo {
  * Informe o SaldoCredorTransportarIpi retornado no Detalhamento do mês anterior para encadear a apuração.
  */
     ValorSldCredorAnteriorIpi?: number;
+/**
+ * Saldo credor de ICMS-ST do período anterior (E210/VL_SLD_CRED_ANT_ST). Usado quando a apuração do ICMS-ST (E200)
+ * é gerada, o que acontece se houver regra de ajuste de ICMS-ST (código do C197 com 4º caractere 1).
+ */
+    ValorSldCredorAnteriorSt?: number;
 /**
  * Alimenta o bloco 1.
  */
@@ -413,6 +423,175 @@ export interface AjusteFiscal {
  * Outros valores. (C197)
  */
     VlOutros?: number;
+/**
+ * Valor do ajuste (C197 campo 07 - VL_ICMS). Quando informado, o C197 usa este valor (e BaseAjuste/AliquotaAjuste)
+ * em vez de calcular pelo ICMS do item ou da nota.
+ */
+    ValorAjuste?: number;
+/**
+ * Base de cálculo do ajuste (C197 campo 05 - VL_BC_ICMS). Usado junto com ValorAjuste.
+ */
+    BaseAjuste?: number;
+/**
+ * Alíquota do ajuste (C197 campo 06 - ALIQ_ICMS). Usado junto com ValorAjuste.
+ */
+    AliquotaAjuste?: number;
+/**
+ * IND_BENEFICIO do C197, a partir do SPED de janeiro de 2027: indica se o ajuste compõe o cálculo da repercussão
+ * econômica dos benefícios onerosos de ICMS (LC 214/2025, art. 385, V). Sem valor, vai 0.
+ * 0 - Não compõe o cálculo (padrão)
+ * 1 - Compõe o cálculo da alínea "a"
+ * 2 - Compõe o cálculo da alínea "b"
+ * 3 - Compõe o cálculo da alínea "c"
+ * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
+ */
+    IndicadorBeneficio?: number;
+}
+
+/**
+ * Regra de ajuste do SPED ICMS/IPI. Cada item de NF-e do período que passa em todos os filtros (filtro vazio
+ * não restringe; listas separadas por vírgula) entra no cálculo, e o valor vai para o C197 da nota ou para o 1921
+ * da sub-apuração. Nas entradas de terceiros o CFOP e o código do produto são os do declarante (CFOP de entrada), e o CST é o do XML.
+ */
+export interface RegraAjusteFiscal {
+/**
+ * Descrição da regra (identificação).
+ */
+    Descricao?: string;
+/**
+ * Onde o valor é lançado (padrão 1):
+ * 1 - Ajuste do documento fiscal (C195/C197)
+ * 2 - Ajuste da sub-apuração (1921), somado no período
+ */
+    Destino?: number;
+/**
+ * Operação, pelo CFOP do item:
+ * 0 - Entradas e saídas
+ * 1 - Entradas (CFOP 1, 2 e 3)
+ * 2 - Saídas (CFOP 5, 6 e 7)
+ */
+    Operacao?: number;
+/**
+ * CFOPs do item, por prefixo ("51" pega 5101, 5102...). Ex.: "5101,6101".
+ */
+    Cfops?: string;
+/**
+ * CST (2 dígitos) ou CSOSN (3 dígitos) do ICMS do item como está no XML (nas compras, o do fornecedor). Ex.: "10,30,70".
+ */
+    CstsIcms?: string;
+/**
+ * Origens da mercadoria (0 a 8). Ex.: "3,8" (conteúdo de importação acima de 40%).
+ */
+    Origens?: string;
+/**
+ * NCMs do item, por prefixo. Ex.: "61,62,6301,94049000".
+ */
+    Ncms?: string;
+/**
+ * NCMs fora da regra, por prefixo.
+ */
+    NcmsExcluidos?: string;
+/**
+ * CESTs do item, por prefixo.
+ */
+    Cests?: string;
+/**
+ * CESTs fora da regra, por prefixo. Ex.: "06,13".
+ */
+    CestsExcluidos?: string;
+/**
+ * Alíquotas de ICMS do item. Ex.: "18,25".
+ */
+    AliquotasIcms?: string;
+/**
+ * Participante da nota (destinatário nas notas próprias, emitente nas de terceiros):
+ * 0 - Qualquer
+ * 1 - Contribuinte do ICMS
+ * 2 - Não contribuinte pessoa jurídica
+ * 3 - Pessoa física
+ */
+    Participante?: number;
+/**
+ * CPF/CNPJ de participantes fora da regra (ex.: empresas interdependentes).
+ */
+    ParticipantesExcluidos?: string;
+/**
+ * Trecho que precisa constar nas informações complementares da nota. Ex.: "Estorno de crédito".
+ */
+    TextoInformacoesComplementares?: string;
+/**
+ * Campo do item usado no cálculo (padrão 1):
+ * 1 - ICMS (vICMS)
+ * 2 - Base do ICMS (vBC)
+ * 3 - Valor do item (vProd)
+ * 4 - ICMS-ST (vICMSST)
+ * 5 - Base do ICMS-ST (vBCST)
+ * 6 - ICMS-ST retido anteriormente (vICMSSTRet)
+ * 7 - Base do ICMS-ST retido anteriormente (vBCSTRet)
+ */
+    CampoBase?: number;
+/**
+ * Cálculo do valor por item (padrão 1):
+ * 1 - O próprio campo
+ * 2 - Campo x Percentual
+ * 3 - ICMS do item menos Campo x Percentual (carga efetiva)
+ */
+    TipoCalculo?: number;
+/**
+ * Percentual dos cálculos 2 e 3.
+ */
+    Percentual?: number;
+/**
+ * Com true, um C197 por nota, somando os itens; com false, um C197 por produto (COD_ITEM).
+ */
+    AgruparPorNota?: boolean;
+/**
+ * true: o valor vai no VL_OUTROS (campo 08 do C197) em vez do VL_ICMS (campo 07).
+ */
+    LancarEmOutrosValores?: boolean;
+/**
+ * Código do ajuste: C197 (10 caracteres) no destino 1; 1921 (8 caracteres) no destino 2.
+ */
+    CodigoAjuste?: string;
+/**
+ * Descrição complementar do ajuste (C197 ou 1921).
+ */
+    DescricaoComplementarAjuste?: string;
+/**
+ * Texto da observação do lançamento fiscal (0460). Obrigatório no destino 1.
+ */
+    DescricaoObservacao?: string;
+/**
+ * Descrição complementar da observação (C195).
+ */
+    DescricaoComplementar?: string;
+/**
+ * Indicador da sub-apuração (3 a 8) do destino 2. No destino 1 o indicador é o 4º caractere do código do C197.
+ */
+    IndicadorSubApuracao?: number;
+/**
+ * Obrigação a recolher. Na sub-apuração (4º caractere do código de 3 a 8, ou destino 2): 1900 e 1926. No ajuste de
+ * ICMS-ST (4º caractere 1): E250 da apuração do ICMS-ST (E200), que só é gerada quando existe regra assim.
+ */
+    SubApuracao?: SubApuracao;
+/**
+ * Início da vigência, pela data de emissão da nota.
+ */
+    DtInicioVigencia?: string;
+/**
+ * Fim da vigência, pela data de emissão da nota.
+ */
+    DtFimVigencia?: string;
+/**
+ * IND_BENEFICIO do C197 ou do 1921 gerado pela regra, a partir do SPED de janeiro de 2027: indica se o ajuste compõe o cálculo da repercussão
+ * econômica dos benefícios onerosos de ICMS (LC 214/2025, art. 385, V). Sem valor, vai 0.
+ * 0 - Não compõe o cálculo (padrão)
+ * 1 - Compõe o cálculo da alínea "a"
+ * 2 - Compõe o cálculo da alínea "b"
+ * 3 - Compõe o cálculo da alínea "c"
+ * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
+ */
+    IndicadorBeneficio?: number;
 }
 
 export interface AjusteApuracaoIcmsIpi {
@@ -423,6 +602,16 @@ export interface AjusteApuracaoIcmsIpi {
  * Informação do registro E113
  */
     Documentos?: AjusteApuracaoDocumentos[];
+/**
+ * IND_BENEFICIO do E111, a partir do SPED de janeiro de 2027: indica se o ajuste compõe o cálculo da repercussão
+ * econômica dos benefícios onerosos de ICMS (LC 214/2025, art. 385, V). Sem valor, vai 0.
+ * 0 - Não compõe o cálculo (padrão)
+ * 1 - Compõe o cálculo da alínea "a"
+ * 2 - Compõe o cálculo da alínea "b"
+ * 3 - Compõe o cálculo da alínea "c"
+ * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
+ */
+    IndicadorBeneficio?: number;
 }
 
 export interface AjusteApuracaoDocumentos {
@@ -510,6 +699,16 @@ export interface SubApuracao {
  * Descrição complementar das obrigações a recolher. (REG - 1926)
  */
     DescricaoComplementarObrigacao?: string;
+/**
+ * IND_BENEFICIO do 1921 calculado com 2% quando o ajuste vem pela API sem regra, a partir do SPED de janeiro de 2027: indica se o ajuste compõe o cálculo da repercussão
+ * econômica dos benefícios onerosos de ICMS (LC 214/2025, art. 385, V). Sem valor, vai 0.
+ * 0 - Não compõe o cálculo (padrão)
+ * 1 - Compõe o cálculo da alínea "a"
+ * 2 - Compõe o cálculo da alínea "b"
+ * 3 - Compõe o cálculo da alínea "c"
+ * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
+ */
+    IndicadorBeneficio?: number;
 }
 
 export interface DocArrecadacao {

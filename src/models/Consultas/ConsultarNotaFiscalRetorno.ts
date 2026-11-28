@@ -17,7 +17,7 @@ export interface ConsultarNotaFiscalRetorno extends NewError {
 
 export interface ConsultarNotaFiscalRetornoInfo {
 /**
- * Modelo do documento: 55 - NF-e | 65 - NFC-e | 57 - CT-e | 99 - DC-e | 10 - NFS-e
+ * Modelo do documento: 55 - NF-e | 65 - NFC-e | 57 - CT-e | 99 - DC-e | 62 - NFCom | 10 - NFS-e
  */
     ModeloDocumento?: number;
     IdentificadorInterno?: string;

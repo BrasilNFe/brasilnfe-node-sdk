@@ -1,3 +1,5 @@
+import { PagamentoVinculado } from '../NotaFiscal/NotaFiscalEnvio';
+
 /**
  * Eventos da Reforma Tributária do Consumo (NT 2025.002) para NF-e (modelo 55) e NFC-e (modelo 65).
  * Endpoint genérico: o campo TipoEvento decide qual evento é enviado e quais campos deste objeto são usados.
@@ -29,6 +31,7 @@ export interface EventoNFeEnvio {
  * 212110 - Manifestação sobre Pedido de Transferência de Crédito de IBS em Operação de Sucessão (usa IndicadorAceitacao).
  * 212120 - Manifestação sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão (usa IndicadorAceitacao).
  * 110001 - Cancelamento de Evento (usa TipoEventoCancelado e ProtocoloEvento).
+ * 110300 - Vinculação Pagamento, NT 2026.006 (usa PagamentoVinculado e, se a nota não foi emitida pelo BrasilNFe, ProtocoloNota).
  */
     TipoEvento?: number;
 /**
@@ -64,6 +67,15 @@ export interface EventoNFeEnvio {
  * (112120, 112130, 112140, 211110, 211124, 211130, 211140, 211150).
  */
     Itens?: ItemEvento[];
+/**
+ * Pagamento vinculado à nota. Obrigatório no evento 110300 (Vinculação Pagamento, NT 2026.006); o evento leva
+ * um pagamento só. O protocolo da nota vem do sistema (ou de ProtocoloNota, quando a nota não está nele).
+ */
+    PagamentoVinculado?: PagamentoVinculado;
+/**
+ * Protocolo de autorização da nota. Só no evento 110300 e só quando a nota não foi emitida pelo BrasilNFe.
+ */
+    ProtocoloNota?: string;
 }
 
 /**

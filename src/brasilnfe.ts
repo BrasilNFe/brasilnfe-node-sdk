@@ -8,7 +8,7 @@ export class BrasilNFe {
     private _notaFiscal: NotaFiscal;
     private _eventos: Eventos;
     private _consultas: Consultas;
-    private _empresa: Empresa | null = null;
+    private _empresa: Empresa;
     private _arquivos: Arquivos;
 
     constructor(token: string, userToken: string = "", url: string = "https://api.brasilnfe.com.br/services/") {
@@ -19,20 +19,18 @@ export class BrasilNFe {
         this._eventos = new Eventos(token, fiscalUrl);
         this._consultas = new Consultas(token, fiscalUrl);
         this._arquivos = new Arquivos(token, fiscalUrl);
-
-        if (userToken) {
-            this._empresa = new Empresa(token, empresaUrl, userToken);
-        }
+        this._empresa = new Empresa(token, empresaUrl, userToken);
     }
 
     public get notaFiscal(): NotaFiscal { return this._notaFiscal; }
     public get eventos(): Eventos { return this._eventos; }
     public get consultas(): Consultas { return this._consultas; }
     
-    public get empresa(): Empresa { 
-        if (!this._empresa) throw new Error("UserToken não fornecido na inicialização.");
-        return this._empresa; 
-    }
+    /**
+     * Métodos do serviço de empresa. Os de cadastro de empresas pedem o userToken; os do Agent (gerarCodigoAgent,
+     * revogarCodigoAgent e consultarAgent) funcionam só com o token da empresa.
+     */
+    public get empresa(): Empresa { return this._empresa; }
     
     public get arquivos(): Arquivos { return this._arquivos; }
 }

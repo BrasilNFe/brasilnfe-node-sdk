@@ -130,6 +130,10 @@ export interface Rodoviario {
  * Capacidade em M3 do veículo de tração. Opcional.
  */
     capM3?: number;
+/**
+ * Proprietário do veículo de tração, só quando o veículo não pertence ao emitente (veículo de terceiro). Opcional.
+ */
+    proprietario?: Proprietario;
     CIOT?: CIOT;
     condutores?: Condutor[];
 /**
@@ -316,6 +320,43 @@ export interface VeiculoReboque {
  * 5 - Sider
  */
     tipoCarroceria?: number;
+/**
+ * Proprietário do reboque, só quando o reboque não pertence ao emitente (veículo de terceiro). Opcional.
+ */
+    proprietario?: Proprietario;
+}
+
+/**
+ * Proprietário ou possuidor do veículo (grupo prop), informado quando o veículo não pertence ao emitente do MDF-e.
+ */
+export interface Proprietario {
+/**
+ * CPF ou CNPJ do proprietário.
+ */
+    cpfCnpj?: string;
+/**
+ * Razão social ou nome do proprietário (2 a 60 caracteres).
+ */
+    nome?: string;
+/**
+ * RNTRC do proprietário na ANTT (8 dígitos).
+ */
+    rntrc?: string;
+/**
+ * Inscrição estadual do proprietário (só números ou ISENTO). Opcional; quando informada, exige a uf.
+ */
+    ie?: string;
+/**
+ * UF da inscrição estadual do proprietário (sigla). Só vai no XML junto com a ie.
+ */
+    uf?: string;
+/**
+ * Tipo do proprietário. Obrigatório.
+ * 0 - TAC Agregado
+ * 1 - TAC Independente
+ * 2 - Outros
+ */
+    tipoProprietario?: number;
 }
 
 export interface ProdutoPredominante {
@@ -380,7 +421,10 @@ export interface LocalLotacao {
 
 export interface CIOT {
     codigo?: string;
-    cnpj?: string;
+/**
+ * CPF ou CNPJ do responsável pelo CIOT.
+ */
+    cpfCnpj?: string;
 }
 
 export interface Condutor {

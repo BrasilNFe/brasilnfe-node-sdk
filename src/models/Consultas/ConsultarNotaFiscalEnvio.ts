@@ -23,6 +23,7 @@ export interface ConsultarNotaFiscalEnvio {
  * 65 - NFC-e
  * 57 - CT-e
  * 99 - DC-e
+ * 62 - NFCom
  * 10 - NFS-e
  */
     ModeloDocumento?: number;

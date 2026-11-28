@@ -58,7 +58,7 @@ export interface AtivarAssinaturaEnvio {
 /**
  * OBRIGATÓRIO. Serviços a ativar na empresa, pelo nome do serviço.
  * Valores possíveis: "NF-e/NFC-e", "NFS-e", "CT-e", "MDF-e", "DC-e",
- * "SPED", "SINTEGRA", "FCI", "Sincronizar Docs".
+ * "NFCom", "SPED", "SINTEGRA", "FCI", "Sincronizar Docs".
  * A comparação ignora maiúsculas/minúsculas. Nome inválido retorna erro
  * informando os serviços disponíveis (envie vazio para receber a lista
  * atualizada na mensagem de erro).

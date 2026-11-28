@@ -20,6 +20,11 @@ export interface NFSInfo {
     Tomador?: Tomador;
     Intermediario?: IntermediarioServico;
     ConstrucaoCivil?: ConstrucaoCivil;
+/**
+ * Atividade/evento (grupo atvEvento do DPS nacional). Obrigatório no ambiente nacional para os serviços do
+ * item 12 da lista (diversões, lazer, entretenimento e eventos), senão a NFS-e é rejeitada com E0390.
+ */
+    Evento?: AtividadeEvento;
     Servico?: Servico;
 }
 
@@ -175,6 +180,15 @@ export interface Servico {
  */
     ExigibilidadeISS?: number;
 /**
+ * Tipo de imunidade do ISSQN (tpImunidade do leiaute nacional), obrigatório quando ExigibilidadeISS = 5 no emissor nacional.
+ * 1 - Patrimônio, renda ou serviços, uns dos outros (CF88, art. 150, VI, a)
+ * 2 - Templos de qualquer culto (CF88, art. 150, VI, b)
+ * 3 - Partidos políticos, entidades sindicais dos trabalhadores, instituições de educação e de assistência social sem fins lucrativos (CF88, art. 150, VI, c)
+ * 4 - Livros, jornais, periódicos e o papel destinado a sua impressão (CF88, art. 150, VI, d)
+ * 5 - Fonogramas e videofonogramas musicais produzidos no Brasil (CF88, art. 150, VI, e)
+ */
+    TipoImunidade?: number;
+/**
  * Código do municipio da incedência do serviço (Padrão - Município do Prestador)
  */
     CodMunicipioIncidencia?: string;
@@ -288,6 +302,19 @@ export interface IBSCBSServico {
  */
     InscricaoImobiliariaImovel?: string;
 /**
+ * Bens móveis objeto de locação (grupo bensMoveis da NFS-e Nacional, código 99.04.01), até 1.000.
+ * Enviado só na homologação do Emissor Nacional até a produção adotar a NT 009 (prevista para 01/12/2026);
+ * em produção é ignorado.
+ */
+    BensMoveis?: BemMovelLocacao[];
+/**
+ * Grupo imovel no leiaute da NT 009 (locação, cessão onerosa ou arrendamento de imóvel, subitem 99.03, e
+ * demais operações com imóvel). Enviado só na homologação do Emissor Nacional até a produção adotar a NT 009
+ * (prevista para 01/12/2026); em produção é ignorado. Quando informado, substitui EnderecoImovel e
+ * InscricaoImobiliariaImovel.
+ */
+    Imovel?: ImovelOperacao;
+/**
  * Indica operação de uso ou consumo pessoal (indFinal). 0 - Não (padrão); 1 - Sim.
  */
     IndicadorUsoFinal?: number;
@@ -318,6 +345,108 @@ export interface IBSCBSServico {
     BaseCalculo?: number;
 }
 
+export interface BemMovelLocacao {
+/**
+ * NCM do bem móvel locado (8 dígitos).
+ */
+    Ncm?: string;
+/**
+ * Descrição do bem móvel locado (até 150 caracteres).
+ */
+    Descricao?: string;
+/**
+ * Quantidade do bem (1 a 999).
+ */
+    Quantidade?: number;
+}
+
+export interface ImovelOperacao {
+/**
+ * Código IBGE do município do imóvel (7 dígitos). Vazio: município de prestação do serviço.
+ */
+    CodMunicipio?: string;
+/**
+ * Locação, cessão onerosa ou arrendamento de imóvel (grupo gLocacao).
+ */
+    Locacao?: LocacaoImovel;
+/**
+ * Unidades imobiliárias da operação (grupo gUnidImob, até 99). Todas do mesmo município, com o mesmo
+ * prestador, tomador e percentual de copropriedade.
+ */
+    Unidades?: UnidadeImobiliaria[];
+}
+
+export interface LocacaoImovel {
+/**
+ * Percentual de copropriedade (pCopropriedade). Um único locador: 100.
+ */
+    PercentualCopropriedade?: number;
+/**
+ * Valor total da operação (vTotOper), sem a parcela do coproprietário. No subitem 99.03 a API calcula
+ * Valores.ValorServico = PercentualCopropriedade x ValorTotalOperacao / 100 (o valor enviado é substituído).
+ */
+    ValorTotalOperacao?: number;
+/**
+ * Desconto incondicionado total (vDescIncondTot). No 99.03 a API calcula DescontoIncondicionado = PercentualCopropriedade x este / 100.
+ */
+    DescontoIncondicionadoTotal?: number;
+/**
+ * Desconto condicionado total (vDescCondTot). No 99.03 a API calcula DescontoCondicionado = PercentualCopropriedade x este / 100.
+ */
+    DescontoCondicionadoTotal?: number;
+/**
+ * Data de vencimento original do aluguel (dVencOrig).
+ */
+    DataVencimentoOriginal?: string;
+}
+
+export interface UnidadeImobiliaria {
+/**
+ * Inscrição imobiliária fiscal (IPTU), até 30 caracteres.
+ */
+    InscricaoImobiliaria?: string;
+/**
+ * Código do Cadastro Imobiliário Brasileiro (CIB, 8 caracteres). Informe o CIB ou o Endereco.
+ */
+    Cib?: string;
+/**
+ * Endereço do imóvel quando não houver CIB (sem município: vale o CodMunicipio do imóvel).
+ */
+    Endereco?: EnderecoUnidadeImobiliaria;
+/**
+ * Parcelas fora da base do IBS/CBS (grupo gAjusteBCLocImoveis, até 1.000).
+ */
+    Ajustes?: AjusteBaseCalculoImovel[];
+}
+
+export interface EnderecoUnidadeImobiliaria {
+    Cep?: string;
+    Logradouro?: string;
+    Numero?: string;
+    Complemento?: string;
+    Bairro?: string;
+}
+
+export interface AjusteBaseCalculoImovel {
+/**
+ * Tipo da parcela (tpAjusteBCLocImoveis):
+ * 01 - Tributos inclusos no aluguel (IPTU, contribuição de melhoria) - só NBS 1.1002.10.00 e 1.1002.20.00
+ * 02 - Emolumento incluso no aluguel - só NBS 1.1002.10.00 e 1.1002.20.00
+ * 03 - Condomínio incluso no aluguel - só NBS 1.1002.10.00 e 1.1002.20.00
+ * 04 - Redutor social - só NBS 1.1002.10.00
+ * 99 - Outras parcelas (informe a Descricao)
+ */
+    Tipo?: string;
+/**
+ * Descrição da parcela quando o Tipo for 99 (até 150 caracteres).
+ */
+    Descricao?: string;
+/**
+ * Valor da parcela, sem a parte do coproprietário.
+ */
+    Valor?: number;
+}
+
 export interface ConstrucaoCivil {
     CodObra?: string;
     Art?: string;
@@ -333,6 +462,30 @@ export interface ConstrucaoCivil {
  * Endereço da obra (CEP, Logradouro, Numero, Complemento, Bairro). Usado quando não há CodObra nem Cib.
  */
     EnderecoObra?: Endereco;
+}
+
+/**
+ * Dados da atividade/evento (grupo atvEvento do DPS nacional). Exige Nome e DataInicio, mais um local:
+ * Identificador (código do evento dado pela prefeitura) ou Endereco (com CEP). Se os dois vierem, vale o Identificador.
+ */
+export interface AtividadeEvento {
+/**
+ * Nome/descrição do evento (artístico, cultural, esportivo etc.). Até 255 caracteres.
+ */
+    Nome?: string;
+    DataInicio?: string;
+/**
+ * Data de fim do evento. Se não informada, usa a DataInicio (evento de um dia).
+ */
+    DataFim?: string;
+/**
+ * Código identificador do evento determinado pela administração tributária municipal. Até 30 caracteres.
+ */
+    Identificador?: string;
+/**
+ * Endereço do evento (Cep, Logradouro, Numero, Complemento, Bairro). Usado quando não há Identificador.
+ */
+    Endereco?: Endereco;
 }
 
 export interface Tomador extends Pessoa {

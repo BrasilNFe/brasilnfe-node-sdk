@@ -1,6 +1,5 @@
 import { Pessoa } from '../Outros/Pessoa';
 import { NewError } from '../Outros/Erros';
-import { IBSCBS } from './NotaFiscalEnvio';
 
 export interface CteParticipante extends Pessoa {
     CpfCnpj?: string;
@@ -117,11 +116,80 @@ export interface OutroDocumento {
     DtPrevisao?: string;
 }
 
+/**
+ * Documento de transporte anterior, agrupado pelo emissor (docAnt/emiDocAnt).
+ * Usado na subcontratação, no redespacho, no redespacho intermediário e no serviço vinculado ao multimodal
+ * para informar o CT-e (ou documento em papel) do transportador anterior.
+ * Informe ChavesCTe, DocumentosPapel ou os dois.
+ */
+export interface DocumentoAnterior {
+/**
+ * CPF ou CNPJ do emissor do documento anterior.
+ */
+    CpfCnpj?: string;
+/**
+ * Inscrição estadual do emissor. Opcional; quando informada, Uf é obrigatória.
+ */
+    Ie?: string;
+/**
+ * Sigla da UF do emissor. Vai no XML só junto com a Ie.
+ */
+    Uf?: string;
+/**
+ * Razão social ou nome do emissor.
+ */
+    Nome?: string;
+/**
+ * Chaves de acesso dos CT-e anteriores (44 dígitos, modelo 57). (idDocAntEle/chCTe)
+ */
+    ChavesCTe?: string[];
+/**
+ * Documentos anteriores em papel, quando o parceiro não tem CT-e. (idDocAntPap)
+ */
+    DocumentosPapel?: DocumentoAnteriorPapel[];
+}
+
+export interface DocumentoAnteriorPapel {
+/**
+ * Tipo do documento de transporte anterior. (tpDoc)
+ * 7 - ATRE
+ * 8 - DTA (Despacho de Trânsito Aduaneiro)
+ * 9 - Conhecimento Aéreo Internacional
+ * 10 - Conhecimento - Carta de Porte Internacional
+ * 11 - Conhecimento Avulso
+ * 12 - TIF (Transporte Internacional Ferroviário)
+ * 13 - BL (Bill of Lading)
+ */
+    TipoDocumento?: number;
+/**
+ * Série do documento (1 a 3 caracteres). (serie)
+ */
+    Serie?: string;
+/**
+ * Subsérie do documento (opcional, até 2 dígitos). (subser)
+ */
+    Subserie?: number;
+/**
+ * Número do documento (até 30 caracteres). (nDoc)
+ */
+    Numero?: string;
+/**
+ * Data de emissão do documento. (dEmi)
+ */
+    DtEmissao?: string;
+}
+
 export interface Carga {
 /**
  * Valor total da carga. (vCarga)
  */
     ValorTotal?: number;
+/**
+ * Valor da carga para efeito de averbação do seguro. (vCargaAverb)
+ * Opcional: informe só quando for diferente do ValorTotal (ex.: 1,00 em CT-e emitido apenas para cobrança).
+ * Se informado, deve ser maior que zero. Existe só no CT-e normal: o CT-e complementar não tem o grupo de carga.
+ */
+    ValorCargaAverbacao?: number;
 /**
  * Nome do Produto Predominante. (proPred)
  */
@@ -186,7 +254,48 @@ export interface CteImposto {
  * Informações do IBS/CBS (Reforma Tributária - NT 2025.001). Quando preenchido,
  * gera o grupo imp/IBSCBS no XML do CT-e.
  */
-    IBSCBS?: IBSCBS;
+    IBSCBS?: CteIBSCBS;
+}
+
+/**
+ * IBS/CBS do CT-e (grupo imp/IBSCBS). Também usado no item da NFCom. Mais enxuto que o IBSCBS da NF-e.
+ */
+export interface CteIBSCBS {
+/**
+ * Código de Classificação Tributária do IBS/CBS (cClassTrib). O CST é derivado
+ * dos 3 primeiros dígitos. Quando vazio, assume "000001".
+ */
+    CodClassificacaoTributaria?: string;
+/**
+ * Base de cálculo do IBS/CBS (vBC). Quando não informada, usa o valor total da prestação.
+ */
+    BaseCalculo?: number;
+/**
+ * Alíquota do IBS de competência das UF (pIBSUF).
+ */
+    AliquotaIBSUF?: number;
+/**
+ * Alíquota do IBS de competência do Município (pIBSMun).
+ */
+    AliquotaIBSMun?: number;
+/**
+ * Alíquota da CBS (pCBS).
+ */
+    AliquotaCBS?: number;
+/**
+ * Percentual de redução da alíquota do IBS (pRedAliq de gRed), usado nos CST
+ * 011/200/515. Quando não informado, não aplica redução.
+ */
+    PercentualReducaoIBS?: number;
+/**
+ * Percentual de redução da alíquota da CBS (pRedAliq de gRed). Pode divergir de
+ * PercentualReducaoIBS.
+ */
+    PercentualReducaoCBS?: number;
+/**
+ * Percentual de diferimento (pDif de gDif), usado nos CST 510/515.
+ */
+    PercentualDiferimento?: number;
 }
 
 export interface TributoFederal {
@@ -358,11 +467,30 @@ export interface CTeEnvio {
 /**
  * Tipo do Documento Fiscal:
  * 0 - CT-e Normal
- * 1 - CT-e de Complemento de Valores
- * 2 - CT-e de Anulação
- * 3 - CT-e Substituto
+ * 1 - CT-e de Complemento de Valores (informe ChavesComplementadas)
+ * 3 - CT-e Substituto (informe ChaveSubstituida)
+ * O CT-e de Anulação (2) não existe no leiaute 4.00: o tomador registra o evento de Prestação do Serviço em Desacordo (DesacordoCTe) e o emitente emite o CT-e substituto.
  */
     TipoCte?: number;
+/**
+ * Chave de acesso do CT-e substituído. Obrigatório quando TipoCte = 3 e não aceito nos demais tipos. (infCteSub/chCte)
+ * O CT-e substituto leva os dados completos (Carga, Documentos, Modal) e a SEFAZ exige: evento de Prestação do Serviço em Desacordo no CT-e substituído
+ * (exceto tomador do exterior), autorização em até 60 dias, mesmos emitente, remetente, destinatário, expedidor, recebedor, UF de início/fim,
+ * tipo de serviço e NF-e transportadas.
+ */
+    ChaveSubstituida?: string;
+/**
+ * Só no CT-e substituto: indica alteração do tomador em relação ao CT-e substituído. (infCteSub/indAlteraToma = 1)
+ * Sem ele o tomador tem de ser o mesmo do CT-e substituído. Com ele o tomador tem de ser diferente e, no caso de "outros" (TipoTomador 4),
+ * precisa ter algum papel no CT-e substituído e a mesma UF do tomador original.
+ */
+    AlteraTomador?: boolean;
+/**
+ * Chaves de acesso dos CT-e complementados (1 a 10). Obrigatório quando TipoCte = 1 e não aceito nos demais tipos. (infCteComp/chCTe)
+ * O CT-e complementar não leva Carga nem os dados do Modal (só Modal.Tipo); Servico.ValorPrestacao e o Imposto são os do complemento.
+ * A SEFAZ exige que emitente, remetente, destinatário, expedidor, recebedor, tomador, UF de início/fim e tipo de serviço sejam os mesmos do CT-e complementado.
+ */
+    ChavesComplementadas?: string[];
     Retira?: boolean;
     DtEmissao?: string;
     Cfop?: number;
@@ -370,12 +498,23 @@ export interface CTeEnvio {
     Observacao?: string;
     Modal?: ModalCTe;
     Carga?: Carga;
+/**
+ * Documentos de transporte anterior (docAnt), agrupados por emissor. Não aceito no CT-e complementar (TipoCte = 1).
+ * Na subcontratação e no redespacho, informe o CT-e do transportador contratante (ChavesCTe)
+ * ou, se ele não tiver CT-e, o documento em papel (DocumentosPapel).
+ */
+    DocumentosAnteriores?: DocumentoAnterior[];
     Imposto?: CteImposto;
     Servico?: CteServico;
     Tomador?: CteTomador;
     Destinatario?: CteParticipante;
     Remetente?: CteParticipante;
     Expedidor?: CteParticipante;
+/**
+ * Recebedor da carga (receb): quem recebe a mercadoria do transportador quando não é o destinatário, como um terminal portuário.
+ * Informe quando o tomador for o recebedor (Tomador.TipoTomador = 2) e no CT-e substituto de um CT-e que tinha recebedor.
+ */
+    Recebedor?: CteParticipante;
 }
 
 export interface CTeRetorno extends NewError {

@@ -1,5 +1,15 @@
 import axios, { AxiosInstance } from 'axios';
 
+function versaoPacote(): string {
+    try {
+        return require('../package.json').version;
+    } catch {
+        return '';
+    }
+}
+
+const PACKAGE_VERSION = versaoPacote();
+
 export class BrasilNFeRequest {
     private _token: string;
     private _userToken: string;
@@ -19,7 +29,7 @@ export class BrasilNFeRequest {
                 'Accept': 'application/json',
                 'Token': this._token,
                 'UserToken': this._userToken,
-                'Package-Version': '1.22.3',
+                'Package-Version': PACKAGE_VERSION,
                 'Package-Type': 'node.js'
             }
         });

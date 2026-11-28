@@ -14,7 +14,7 @@ export interface Numeracao {
     TipoAmbiente?: number;
 /**
  * Código do modelo do documento.
- * 55 - NF-e, 65 - NFC-e, 57 - CT-e, 58 - MDF-e, 10 - NFS-e, 6 - NF3-e, 21/22 - SCAN
+ * 55 - NF-e, 65 - NFC-e, 57 - CT-e, 58 - MDF-e, 10 - NFS-e, 62 - NFCom, 99 - DC-e
  */
     ModeloDocumento?: number;
 /**

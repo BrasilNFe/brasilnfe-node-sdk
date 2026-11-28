@@ -1,9 +1,9 @@
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
-    SintegraEnvio, SintegraValidarEnvio, SintegraTransmitirEnvio, FciEnvio, ArqEnerComEnvio, SpedEnvio,
+    SintegraEnvio, SintegraValidarEnvio, SintegraTransmitirEnvio, FciEnvio, FciTransmitirEnvio, FciConsultarEnvio, FciConsultarRetorno, SpedEnvio,
     UnificarSpedEnvio, PegarArquivoEnvio, PegarArquivoEventoEnvio,
     ObterArquivosRangeEnvio, SintegraRetorno, FciRetorno,
-    ArqEnerComRetorno, SpedRetorno, ObterArquivosRangeRetorno
+    SpedRetorno, ObterArquivosRangeRetorno
 } from '../models';
 
 export class Arquivos extends BrasilNFeRequest {
@@ -35,8 +35,20 @@ export class Arquivos extends BrasilNFeRequest {
         return this.request<FciRetorno, FciEnvio>(fciEnvio, "GerarArquivoFci");
     }
 
-    public async obterArqEnerCom(arqEnerComEnvio: ArqEnerComEnvio): Promise<ArqEnerComRetorno> {
-        return this.request<ArqEnerComRetorno, ArqEnerComEnvio>(arqEnerComEnvio, "ObterArquivoNFEnerCom");
+    /**
+     * Valida o TXT da FCI como o Validador FCI 2.2.10 da SEFAZ-SP, assina com o e-CNPJ da empresa e transmite ao TED da SEFAZ-SP.
+     * A transmissão é irreversível (a FCI não se cancela nem se retifica). O mesmo arquivo enviado de novo devolve o protocolo do primeiro envio.
+     */
+    public async transmitirArquivoFci(fciEnvio: FciTransmitirEnvio): Promise<FciRetorno> {
+        return this.request<FciRetorno, FciTransmitirEnvio>(fciEnvio, "TransmitirArquivoFci");
+    }
+
+    /**
+     * A SEFAZ-SP valida o arquivo de 1 a 2 horas depois da transmissão; antes disso retorna Processado = false.
+     * O resultado traz as fichas com NumeroFci (o nFCI da NF-e) e CodigoSituacao.
+     */
+    public async consultarFci(fciEnvio: FciConsultarEnvio): Promise<FciConsultarRetorno> {
+        return this.request<FciConsultarRetorno, FciConsultarEnvio>(fciEnvio, "ConsultarFci");
     }
 
     public async gerarArquivoSped(spedEnvio: SpedEnvio): Promise<SpedRetorno> {
