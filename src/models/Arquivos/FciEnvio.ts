@@ -62,8 +62,8 @@ export interface FciTransmitirEnvio {
 
 export interface FciConsultarEnvio {
 /**
- * Protocolo de recepção devolvido na transmissão (NumeroProtocolo). A SEFAZ-SP valida o arquivo de 1 a 2 horas
- * depois da transmissão; antes disso a consulta volta com Processado = false.
+ * Protocolo de recepção devolvido na transmissão (NumeroProtocolo). A SEFAZ-SP costuma validar o arquivo em 15 a 30 minutos
+ * depois da transmissão (o manual oficial prevê até 2 horas); antes disso a consulta volta com Processado = false.
  */
     NumeroProtocolo?: string;
 }

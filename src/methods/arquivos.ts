@@ -44,7 +44,7 @@ export class Arquivos extends BrasilNFeRequest {
     }
 
     /**
-     * A SEFAZ-SP valida o arquivo de 1 a 2 horas depois da transmissão; antes disso retorna Processado = false.
+     * A SEFAZ-SP costuma validar o arquivo em 15 a 30 minutos (o manual oficial prevê até 2 horas); antes disso retorna Processado = false.
      * O resultado traz as fichas com NumeroFci (o nFCI da NF-e) e CodigoSituacao.
      */
     public async consultarFci(fciEnvio: FciConsultarEnvio): Promise<FciConsultarRetorno> {
