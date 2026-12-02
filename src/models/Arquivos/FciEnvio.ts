@@ -2,7 +2,7 @@ import { Erros } from '../Outros/Erros';
 
 export interface FciEnvio {
 /**
- * Produtos para gerar os registros do arquivo FCI
+ * Produtos para gerar os registros do arquivo FCI. Acima de 100.000 produtos a ficha é dividida em vários arquivos (ver FciRetorno.Partes).
  */
     Produtos?: FciProduto[];
 /**
@@ -128,5 +128,12 @@ export interface FciRetorno extends Erros {
  * Hora da entrega no TED da SEFAZ-SP (HH:mm:ss), quando transmitido.
  */
     HoraTransmissao?: string;
+/**
+ * Acima de 100.000 produtos (limite do Validador FCI da SEFAZ-SP) a ficha vai em vários arquivos, um por bloco de até
+ * 100.000 na ordem enviada, cada um com Registros e o próprio NumeroProtocolo. Todos são validados antes de transmitir
+ * o primeiro; se uma parte falhar, as seguintes não vão e Error diz qual foi. Reenviar a mesma requisição devolve o
+ * protocolo das partes já transmitidas. Null quando é um arquivo só.
+ */
+    Partes?: FciRetorno[] | null;
 }
 
