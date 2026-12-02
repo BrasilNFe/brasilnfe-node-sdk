@@ -27,7 +27,7 @@ export interface CteTomador extends CteParticipante {
     TipoTomador?: number;
 }
 
-export interface CteServico {
+export interface CteServico extends TrechoPrestacao {
 /**
  * Tipo do Serviço:
  * 0 - Normal
@@ -40,6 +40,12 @@ export interface CteServico {
  * 8 - Excesso de Bagagem
  */
     Tipo?: number;
+}
+
+/**
+ * Municípios e valores de uma prestação: o Servico do CT-e e cada uma das Prestacoes do CT-e simplificado.
+ */
+export interface TrechoPrestacao {
 /**
  * Código IBGE do município do início do transporte
  */
@@ -179,7 +185,21 @@ export interface DocumentoAnteriorPapel {
     DtEmissao?: string;
 }
 
-export interface Carga {
+export interface Carga extends DadosCarga {
+/**
+ * Documentos fiscais que acompanham a carga. (infNFe)
+ */
+    Documentos?: Documento[];
+/**
+ * Outros documentos que acompanham a carga quando não há NF-e (ex.: declaração de mudança, C2C). (infOutros)
+ */
+    OutrosDocumentos?: OutroDocumento[];
+}
+
+/**
+ * Grupo infCarga: a Carga do CT-e e a do CT-e simplificado (onde os documentos vão em cada prestação).
+ */
+export interface DadosCarga {
 /**
  * Valor total da carga. (vCarga)
  */
@@ -198,14 +218,6 @@ export interface Carga {
  * Detalhes das quantidades da carga. (infQ)
  */
     Detalhes?: DetalheCarga[];
-/**
- * Documentos fiscais que acompanham a carga. (infNFe)
- */
-    Documentos?: Documento[];
-/**
- * Outros documentos que acompanham a carga quando não há NF-e (ex.: declaração de mudança, C2C). (infOutros)
- */
-    OutrosDocumentos?: OutroDocumento[];
 }
 
 export interface DetalheCarga {
@@ -225,6 +237,10 @@ export interface DetalheCarga {
     Quantidade?: number;
 /**
  * Tipo de Medida. (tpMed). Ex: "quilos gramas"
+ * No CT-e simplificado é um código: 00 - Cubagem da NF-e; 01 - Cubagem aferida pelo transportador; 02 - Peso bruto da NF-e;
+ * 03 - Peso bruto aferido pelo transportador; 04 - Peso cubado; 05 - Peso base do cálculo do frete; 06 - Peso para uso operacional;
+ * 07 - Caixas; 08 - Paletes; 09 - Sacas; 10 - Containers; 11 - Rolos; 12 - Bombonas; 13 - Latas; 14 - Litragem;
+ * 15 - Milhão de BTU; 99 - Outros.
  */
     TipoMedida?: string;
 }
@@ -248,6 +264,7 @@ export interface CteImposto {
     Difal?: Difal;
 /**
  * Lista de PIS e COFINS (Tributos Federais).
+ * Só no CT-e OS (modelo 67): o CT-e (modelo 57) e o simplificado não têm o grupo infTribFed.
  */
     TributosFederal?: TributoFederal;
 /**
@@ -375,6 +392,7 @@ export interface Difal {
     AliquotaInterestadual?: number;
 /**
  * Percentual de Partilha do ICMS (Ex: 80, 20, 0, etc.). (pICMSInterPart)
+ * Não existe no leiaute 4.00 do CT-e e não vai no XML.
  */
     PercentualPartilhaICMS?: number;
 /**
@@ -446,7 +464,10 @@ export interface EmissorOCC {
     Telefone?: string;
 }
 
-export interface CTeEnvio {
+/**
+ * Campos comuns ao CT-e (CTeEnvio) e ao CT-e simplificado (CTeSimplificadoEnvio).
+ */
+export interface CTeEnvioBase {
     Codigo?: number;
     Lote?: number;
     Serie?: number;
@@ -454,49 +475,58 @@ export interface CTeEnvio {
     IdentificadorInterno?: string;
 /**
  * Tipo do Documento Fiscal:
- * 57 - CT-e
- * 67 - CT-e OS
- */
-    ModeloDocumento?: number;
-/**
- * Tipo do Documento Fiscal:
  * 1 - Produção
  * 2 - Homologação
  */
     TipoAmbiente?: number;
 /**
- * Tipo do Documento Fiscal:
+ * Tipo do CT-e.
+ * No CTeEnvio:
  * 0 - CT-e Normal
  * 1 - CT-e de Complemento de Valores (informe ChavesComplementadas)
  * 3 - CT-e Substituto (informe ChaveSubstituida)
  * O CT-e de Anulação (2) não existe no leiaute 4.00: o tomador registra o evento de Prestação do Serviço em Desacordo (DesacordoCTe) e o emitente emite o CT-e substituto.
+ * No CTeSimplificadoEnvio:
+ * 5 - CT-e Simplificado (padrão)
+ * 6 - Substituto do CT-e Simplificado (informe ChaveSubstituida)
  */
     TipoCte?: number;
 /**
- * Chave de acesso do CT-e substituído. Obrigatório quando TipoCte = 3 e não aceito nos demais tipos. (infCteSub/chCte)
- * O CT-e substituto leva os dados completos (Carga, Documentos, Modal) e a SEFAZ exige: evento de Prestação do Serviço em Desacordo no CT-e substituído
- * (exceto tomador do exterior), autorização em até 60 dias, mesmos emitente, remetente, destinatário, expedidor, recebedor, UF de início/fim,
- * tipo de serviço e NF-e transportadas.
+ * Chave de acesso do CT-e substituído. Obrigatório no CT-e substituto (TipoCte = 3, ou 6 no simplificado) e não aceito nos demais tipos. (infCteSub/chCte)
+ * O CT-e substituto leva os dados completos e a SEFAZ exige: evento de Prestação do Serviço em Desacordo no CT-e substituído
+ * (exceto tomador do exterior), autorização em até 60 dias, mesmos emitente, UF de início/fim, tipo de serviço e documentos transportados
+ * (no CT-e normal, também os mesmos remetente, destinatário, expedidor e recebedor). O substituto do simplificado só substitui um CT-e simplificado.
  */
     ChaveSubstituida?: string;
 /**
  * Só no CT-e substituto: indica alteração do tomador em relação ao CT-e substituído. (infCteSub/indAlteraToma = 1)
- * Sem ele o tomador tem de ser o mesmo do CT-e substituído. Com ele o tomador tem de ser diferente e, no caso de "outros" (TipoTomador 4),
+ * Sem ele o tomador tem de ser o mesmo do CT-e substituído. Com ele o tomador tem de ser diferente e, no CT-e normal com tomador "outros" (TipoTomador 4),
  * precisa ter algum papel no CT-e substituído e a mesma UF do tomador original.
  */
     AlteraTomador?: boolean;
-/**
- * Chaves de acesso dos CT-e complementados (1 a 10). Obrigatório quando TipoCte = 1 e não aceito nos demais tipos. (infCteComp/chCTe)
- * O CT-e complementar não leva Carga nem os dados do Modal (só Modal.Tipo); Servico.ValorPrestacao e o Imposto são os do complemento.
- * A SEFAZ exige que emitente, remetente, destinatário, expedidor, recebedor, tomador, UF de início/fim e tipo de serviço sejam os mesmos do CT-e complementado.
- */
-    ChavesComplementadas?: string[];
     Retira?: boolean;
     DtEmissao?: string;
     Cfop?: number;
     NaturezaOperacao?: string;
     Observacao?: string;
     Modal?: ModalCTe;
+    Imposto?: CteImposto;
+    Tomador?: CteTomador;
+}
+
+export interface CTeEnvio extends CTeEnvioBase {
+/**
+ * Tipo do Documento Fiscal:
+ * 57 - CT-e
+ * 67 - CT-e OS
+ */
+    ModeloDocumento?: number;
+/**
+ * Chaves de acesso dos CT-e complementados (1 a 10). Obrigatório quando TipoCte = 1 e não aceito nos demais tipos. (infCteComp/chCTe)
+ * O CT-e complementar não leva Carga nem os dados do Modal (só Modal.Tipo); Servico.ValorPrestacao e o Imposto são os do complemento.
+ * A SEFAZ exige que emitente, remetente, destinatário, expedidor, recebedor, tomador, UF de início/fim e tipo de serviço sejam os mesmos do CT-e complementado.
+ */
+    ChavesComplementadas?: string[];
     Carga?: Carga;
 /**
  * Documentos de transporte anterior (docAnt), agrupados por emissor. Não aceito no CT-e complementar (TipoCte = 1).
@@ -504,9 +534,7 @@ export interface CTeEnvio {
  * ou, se ele não tiver CT-e, o documento em papel (DocumentosPapel).
  */
     DocumentosAnteriores?: DocumentoAnterior[];
-    Imposto?: CteImposto;
     Servico?: CteServico;
-    Tomador?: CteTomador;
     Destinatario?: CteParticipante;
     Remetente?: CteParticipante;
     Expedidor?: CteParticipante;
@@ -515,6 +543,67 @@ export interface CTeEnvio {
  * Informe quando o tomador for o recebedor (Tomador.TipoTomador = 2) e no CT-e substituto de um CT-e que tinha recebedor.
  */
     Recebedor?: CteParticipante;
+}
+
+/**
+ * CT-e simplificado (modelo 57, NT 2024.002): as prestações (entregas) de um mesmo tomador em um único CT-e, transmitido pelo
+ * serviço próprio da SEFAZ (método enviarConhecimentoTransporteSimplificado). O tomador vai sempre com os dados completos
+ * (Tomador.TipoTomador de 0 a 4) e não há remetente, destinatário, expedidor nem recebedor.
+ * No Imposto vão o ICMS (único para o documento), a Difal, o ValorTotalTributos e as InformacoesAdicionaisFisco;
+ * o IBS/CBS vai em cada prestação e o simplificado não tem os tributos federais.
+ */
+export interface CTeSimplificadoEnvio extends CTeEnvioBase {
+/**
+ * Tipo do serviço, o mesmo para todas as prestações:
+ * 0 - Normal (cada prestação leva as NF-e transportadas em Documentos)
+ * 1 - Subcontratação e 2 - Redespacho (cada prestação leva os CT-e do contratante em DocumentosAnteriores)
+ */
+    TipoServico?: number;
+/**
+ * Dados da carga (valor, produto predominante e quantidades). Os documentos vão em cada prestação.
+ */
+    Carga?: DadosCarga;
+/**
+ * Prestações do CT-e (det), de 1 a 999. Todas começam na mesma UF e terminam na mesma UF (UFIni/UFFim do CT-e);
+ * os municípios podem variar entre elas.
+ */
+    Prestacoes?: Prestacao[];
+}
+
+/**
+ * Uma prestação (entrega) do CT-e simplificado. (det)
+ */
+export interface Prestacao extends TrechoPrestacao {
+/**
+ * NF-e transportadas nesta prestação (infNFe). Obrigatório no TipoServico 0 e não aceito nos demais.
+ * Uma NF-e não pode se repetir no CT-e, nem em prestações diferentes.
+ */
+    Documentos?: Documento[];
+/**
+ * CT-e anteriores desta prestação (infDocAnt), emitidos pelo tomador (mesmo CNPJ base). Obrigatório na subcontratação e no redespacho
+ * (TipoServico 1 e 2) e não aceito no TipoServico 0.
+ */
+    DocumentosAnteriores?: PrestacaoAnterior[];
+/**
+ * IBS/CBS desta prestação (det/IBSCBS). A base de cálculo, quando não informada, é o ValorPrestacao da prestação.
+ * Leiaute da NT 2026.004, em produção a partir de 14/12/2026: antes disso a produção não aceita o grupo na prestação.
+ */
+    IBSCBS?: CteIBSCBS;
+}
+
+/**
+ * CT-e anterior de uma prestação do CT-e simplificado. (infDocAnt)
+ */
+export interface PrestacaoAnterior {
+/**
+ * Chave de acesso do CT-e anterior (44 dígitos, modelo 57). (chCTe)
+ */
+    ChaveCTe?: string;
+/**
+ * Só na prestação parcial: chaves das NF-e do CT-e anterior entregues nesta prestação. (infNFeTranspParcial/chNFe)
+ * Vazio = prestação total de todas as NF-e do CT-e anterior. (tpPrest 1 = total, 2 = parcial)
+ */
+    ChavesNFeEntregues?: string[];
 }
 
 export interface CTeRetorno extends NewError {

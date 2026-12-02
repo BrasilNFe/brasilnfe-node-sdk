@@ -385,6 +385,41 @@ const resp = await bnfe.notaFiscal.enviarConhecimentoTransporte(cte);
 console.log('Chave CT-e:', resp.chave);
 ```
 
+#### CT-e simplificado
+
+Várias prestações (entregas) do mesmo tomador em um único CT-e (modelo 57, tipo 5). Não tem remetente nem destinatário: o tomador vai com os dados completos e cada prestação leva os municípios, os valores, as NF-e transportadas e o IBS/CBS dela.
+
+```ts
+import { CTeSimplificadoEnvio } from 'brasilnfe';
+
+const cteSimp: CTeSimplificadoEnvio = {
+    TipoAmbiente: 2,
+    TipoServico: 0,             // 0 = Normal, 1 = Subcontratação, 2 = Redespacho
+    Cfop: 5353,
+    NaturezaOperacao: 'PRESTAÇÃO DE SERVIÇO DE TRANSPORTE',
+    Modal: { Tipo: 1 },
+    Carga: {
+        ValorTotal: 5000,
+        ProdutoPredominante: 'DIVERSOS',
+        Detalhes: [{ CodUnidadeMedida: 1, Quantidade: 1200, TipoMedida: '02' }], // no simplificado TipoMedida é código (02 = Peso bruto da NF-e)
+    },
+    Imposto: { ICMS: { CST: '00', BaseCalculo: 300, Aliquota: 12, Valor: 36 } },
+    Tomador: { TipoTomador: 0, IndicadorIe: 1, CpfCnpj: '...', Nome: '...', Ie: '...', Endereco: { /* ... */ } },
+    Prestacoes: [
+        {
+            CodMunicipioInicio: 3550308, MunicipioInicio: 'SÃO PAULO',
+            CodMunicipioFim: 3509502, MunicipioFim: 'CAMPINAS',
+            ValorPrestacao: 150, ValorReceber: 150,
+            Documentos: [{ Chave: '3526...' }],
+        },
+        // ... até 999 prestações, todas com a mesma UF de início e a mesma UF de fim
+    ],
+};
+
+const resp = await bnfe.notaFiscal.enviarConhecimentoTransporteSimplificado(cteSimp);
+console.log('Chave CT-e:', resp.chave);
+```
+
 ### 6. Emitir DC-e (Declaração de Conteúdo)
 
 ```ts
@@ -778,7 +813,7 @@ await bnfe.empresa.revogarCodigoAgent();
 
 ## Referência de Métodos
 
-São 60 métodos, todos `async` (`Promise`): 12 em `notaFiscal`, 8 em `eventos`, 10 em `consultas`, 12 em `arquivos` e 18 em `empresa`.
+São 61 métodos, todos `async` (`Promise`): 13 em `notaFiscal`, 8 em `eventos`, 10 em `consultas`, 12 em `arquivos` e 18 em `empresa`.
 
 ### `notaFiscal`
 
@@ -792,6 +827,7 @@ São 60 métodos, todos `async` (`Promise`): 12 em `notaFiscal`, 8 em `eventos`,
 | `enviarNFCom` | `EnviarNFCom` | `NFComEnvio` | `NFComRetorno` |
 | `enviarNotaFiscalComplementar` | `EnviarNotaFiscalComplementar` | `NotaFiscalComplementarEnvio` | `NotaFiscalRetorno` |
 | `enviarConhecimentoTransporte` | `EnviarConhecimentoTransporte` | `CTeEnvio` | `CTeRetorno` |
+| `enviarConhecimentoTransporteSimplificado` | `EnviarConhecimentoTransporteSimplificado` | `CTeSimplificadoEnvio` | `CTeRetorno` |
 | `enviarDeclaracaoConteudo` | `EnviarDeclaracaoConteudo` | `DCeEnvio` | `DCeRetorno` |
 | `enviarGnre` | `EnviarGnre` | `GnreEnvio` | `GnreRetorno` |
 | `consultarGnre` | `ConsultarGnre` | `ConsultarGnreEnvio` | `GnreRetorno` |

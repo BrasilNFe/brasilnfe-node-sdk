@@ -1,7 +1,7 @@
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
     NotaFiscalEnvio, NotaFiscalLoteEnvio, NotaFiscalServicoEnvio, ManifestoTransporteEnvio,
-    ConsultarManifestosNaoEncerradosEnvio, NFComEnvio, NotaFiscalComplementarEnvio, CTeEnvio, DCeEnvio,
+    ConsultarManifestosNaoEncerradosEnvio, NFComEnvio, NotaFiscalComplementarEnvio, CTeEnvio, CTeSimplificadoEnvio, DCeEnvio,
     GnreEnvio, ConsultarGnreEnvio, ConsultarConfiguracaoGnreEnvio,
     NotaFiscalRetorno, NotaFiscalLoteRetorno, NotaFiscalServicoRetorno, ManifestoTransporteRetorno,
     ManifestosNaoEncerradosRetorno, NFComRetorno, CTeRetorno, DCeRetorno,
@@ -53,6 +53,10 @@ export class NotaFiscal extends BrasilNFeRequest {
 
     public async enviarConhecimentoTransporte(cteEnvio: CTeEnvio): Promise<CTeRetorno> {
         return this.request<CTeRetorno, CTeEnvio>(cteEnvio, "EnviarConhecimentoTransporte");
+    }
+
+    public async enviarConhecimentoTransporteSimplificado(cteEnvio: CTeSimplificadoEnvio): Promise<CTeRetorno> {
+        return this.request<CTeRetorno, CTeSimplificadoEnvio>(cteEnvio, "EnviarConhecimentoTransporteSimplificado");
     }
 
     public async enviarDeclaracaoConteudo(dceEnvio: DCeEnvio): Promise<DCeRetorno> {

@@ -1,5 +1,5 @@
 import { NotaFiscalLoteEnvio } from './NotaFiscalEnvio';
-import { CTeEnvio } from './CTeEnvio';
+import { CTeEnvio, CTeSimplificadoEnvio } from './CTeEnvio';
 import { ManifestoTransporteEnvio } from './ManifestoTransporteEnvio';
 import { DCeEnvio } from './DCeEnvio';
 import { NotaFiscalServicoEnvio } from './NotaFiscalServicoEnvio';
@@ -13,6 +13,10 @@ export interface PreVisualizarNotaFiscalEnvio {
  * CT-e (modelo 57/67). Gera o DACTE/XML de pré-visualização.
  */
     cte?: CTeEnvio;
+/**
+ * CT-e simplificado (modelo 57, tipo 5/6). Gera o DACTE/XML de pré-visualização.
+ */
+    cteSimplificado?: CTeSimplificadoEnvio;
 /**
  * MDF-e (modelo 58). Gera o DAMDFE/XML de pré-visualização.
  */
