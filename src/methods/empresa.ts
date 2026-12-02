@@ -17,6 +17,8 @@ import {
     ConsultarFaturaRetorno,
     CodigoAgentRetorno,
     ConsultarAgentRetorno,
+    CompartilhamentoEnvio,
+    CompartilhamentoRetorno,
 } from '../models';
 
 export class Empresa extends BrasilNFeRequest {
@@ -120,5 +122,27 @@ export class Empresa extends BrasilNFeRequest {
      */
     public async consultarAgent(): Promise<ConsultarAgentRetorno> {
         return this.request<ConsultarAgentRetorno, string>("", "ConsultarAgent");
+    }
+
+    /**
+     * Compartilha o acesso à empresa no painel com o e-mail informado, como a aba Compartilhamento das configurações.
+     * Quem recebe pode fazer tudo na empresa, inclusive emitir e cancelar notas. Exige o userToken do dono da conta.
+     */
+    public async compartilharAcesso(email: string): Promise<CompartilhamentoRetorno> {
+        return this.request<CompartilhamentoRetorno, CompartilhamentoEnvio>({ Email: email }, "CompartilharAcesso");
+    }
+
+    /**
+     * Lista os e-mails com acesso compartilhado à empresa. Exige o userToken do dono da conta.
+     */
+    public async listarCompartilhamentos(): Promise<CompartilhamentoRetorno> {
+        return this.request<CompartilhamentoRetorno, string>("", "ListarCompartilhamentos");
+    }
+
+    /**
+     * Remove o acesso compartilhado do e-mail informado. Exige o userToken do dono da conta.
+     */
+    public async removerCompartilhamento(email: string): Promise<CompartilhamentoRetorno> {
+        return this.request<CompartilhamentoRetorno, CompartilhamentoEnvio>({ Email: email }, "RemoverCompartilhamento");
     }
 }

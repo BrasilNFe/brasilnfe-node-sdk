@@ -27,7 +27,7 @@ export class BrasilNFe {
     public get consultas(): Consultas { return this._consultas; }
     
     /**
-     * Métodos do serviço de empresa. Os de cadastro de empresas pedem o userToken; os do Agent (gerarCodigoAgent,
+     * Métodos do serviço de empresa. Os de cadastro de empresas e de compartilhamento de acesso pedem o userToken; os do Agent (gerarCodigoAgent,
      * revogarCodigoAgent e consultarAgent) funcionam só com o token da empresa.
      */
     public get empresa(): Empresa { return this._empresa; }
