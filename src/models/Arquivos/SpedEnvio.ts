@@ -66,6 +66,7 @@ export interface EfdIcmsIpiInfo {
  * 8 - Equiparado a industrial - Não enquadrado nos códigos 05, 06 ou 07
  * 9 - Industrial ou equiparado - Outros
  * 10 - Outros
+ * Também define o código de receita do E116 do ICMS (comércio ou indústria, pela tabela oficial da UF) e se vale o crédito de IPI das entradas (CreditarIpiEntradas).
  */
     IndicadorAtividade?: number;
 /**
@@ -89,6 +90,21 @@ export interface EfdIcmsIpiInfo {
  * é gerada, o que acontece se houver regra de ajuste de ICMS-ST (código do C197 com 4º caractere 1).
  */
     ValorSldCredorAnteriorSt?: number;
+/**
+ * Credita o IPI destacado nas compras para industrialização (Padrão - false). Vale só para estabelecimento industrial (IndicadorAtividade de 0 a 9).
+ * Com true, o item de entrada com CFOP de compra para industrialização (1101, 1111, 1116, 1120, 1122, 1401, 2101, 2111, 2116, 2120, 2122, 2401, 3101 ou 3127)
+ * e IPI destacado no XML sai com CST_IPI 00, a base, a alíquota e o valor do XML, e o valor entra no crédito do E520. As demais entradas continuam com CST_IPI 49, sem crédito.
+ * Não ligue se a empresa fabrica produto não tributado pelo IPI (NT na TIPI): ele não dá direito ao crédito.
+ */
+    CreditarIpiEntradas?: boolean;
+/**
+ * Código de receita do ICMS a recolher das operações próprias, conforme a legislação da UF (E116/COD_REC). Sem valor, vai o código de ICMS normal da tabela oficial da UF, de comércio ou de indústria conforme o IndicadorAtividade.
+ */
+    CodigoReceitaIcms?: string;
+/**
+ * Data de vencimento do ICMS a recolher das operações próprias (E116/DT_VCTO). Sem valor, vai o último dia do período.
+ */
+    DtVencimentoIcms?: string;
 /**
  * Alimenta o bloco 1.
  */
@@ -202,6 +218,11 @@ export interface EfdPisCofinsInfo {
  * Ajustes do Crédito de PIS/Pasep e ajustes do Crédito de Cofins Apurado (M110 e M510)
  */
     AjustesApuracao?: AjusteApuracaoPisCofins[];
+/**
+ * Desconta da base do crédito de PIS/Cofins o crédito de ICMS permitido ao comprador de fornecedor do Simples Nacional (pCredSN do XML, CSOSN 101) (Padrão - true).
+ * Com false, a base do crédito dessas compras fica sem essa dedução.
+ */
+    DeduzirCreditoIcmsSimples?: boolean;
 }
 
 export interface SpedEscrituracao {
@@ -366,6 +387,9 @@ export interface SpedProdutoDFe extends SpedProdutoInfo {
  * Número do item na nota fiscal
  */
     NumeroItem?: number;
+/**
+ * Nas entradas de terceiros, é o CFOP de entrada da empresa: define a natureza do crédito de PIS/Cofins e o crédito de IPI (CreditarIpiEntradas).
+ */
     CFOP?: number;
     ICMS?: string;
     AliqIcms?: number;
@@ -389,6 +413,7 @@ export interface AjusteFiscal {
     SubApuracao?: SubApuracao;
 /**
  * Código do ajustes/benefício/incentivo. (Obrigatório) (C197)
+ * Código de débito especial de operação própria (3º caractere 7 e 4º caractere 0) soma no DEB_ESP do E110 e entra num E116 (ver CodigoReceita).
  */
     CodigoAjuste?: string;
 /**
@@ -446,6 +471,15 @@ export interface AjusteFiscal {
  * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
  */
     IndicadorBeneficio?: number;
+/**
+ * Código de receita do E116 (COD_REC) do débito especial, para código de ajuste com 3º caractere 7 e 4º caractere 0, que soma no DEB_ESP do E110.
+ * Com valor, o débito especial ganha um E116 próprio. Sem valor, o diferencial de alíquota de uso, consumo e ativo usa o código de DIFAL da tabela oficial da UF, e os demais somam no E116 do ICMS a recolher. Vale para todos os ajustes com o mesmo CodigoAjuste.
+ */
+    CodigoReceita?: string;
+/**
+ * Data de vencimento do E116 próprio do débito especial (o do CodigoReceita ou o de DIFAL automático). Sem valor, vai o último dia do período.
+ */
+    DtVencimento?: string;
 }
 
 /**
@@ -950,8 +984,14 @@ export interface DFeComplemento {
     AliqIcms?: number;
 /**
  * Base de calculo do ICMS (Apenas para entrada de C500 - Contas)
+ * O ICMS da conta (BcIcms x AliqIcms) entra no crédito de ICMS do E110 e sai da base do crédito de PIS/Cofins (C501/C505).
  */
     BcIcms?: number;
+/**
+ * Base de cálculo do crédito de PIS/Cofins (Apenas para entrada de C500 - Contas; C501/C505). Sem valor, vai o valor da conta menos o ICMS (BcIcms x AliqIcms).
+ * Informe quando a conta tiver valores sem direito a crédito, como contribuição de iluminação pública, juros e multa.
+ */
+    BcPisCofins?: number;
     PlanoContaContabil?: PlanoContaContabil;
 }
 

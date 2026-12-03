@@ -561,7 +561,14 @@ writeFileSync('danfe.pdf', buffer);
 ```ts
 import { SpedEnvio, SintegraEnvio } from 'brasilnfe';
 
-const sped: SpedEnvio = { /* período, tipo, finalidade… */ };
+const sped: SpedEnvio = {
+    TipoArquivo: 1, DtInicio: '2026-11-01T00:00:00', DtFim: '2026-11-30T00:00:00',
+    // Opcionais: crédito do IPI das compras para industrialização e vencimento do E116 (o código de receita sai pela UF e atividade)
+    EfdIcmsIpiInfo: { IndicadorAtividade: 0, CreditarIpiEntradas: true, DtVencimentoIcms: '2026-12-10T00:00:00' },
+    // EFD-Contribuições: sem descontar o crédito de ICMS do Simples (pCredSN) da base do crédito
+    EfdPisCofinsInfo: { DeduzirCreditoIcmsSimples: false },
+    DFes: [ /* XMLs; conta de energia com DFeInfo.DFeComplemento.BcPisCofins; C197 com BaseAjuste, AliquotaAjuste e ValorAjuste */ ],
+};
 const respSped = await bnfe.arquivos.gerarArquivoSped(sped);
 
 const sintegra: SintegraEnvio = { /* … */ };
