@@ -203,7 +203,7 @@ export interface InformacaoPagamento {
 
 export interface ComponentePagamento {
 /**
- * Tipo do componente: 01 - Vale-Pedágio; 02 - Impostos, taxas e contribuições; 03 - Despesas; 99 - Outros.
+ * Tipo do componente: 01 - Vale-Pedágio; 02 - Impostos, taxas e contribuições; 03 - Despesas; 04 - Frete; 99 - Outros.
  */
     tipo?: string;
 /**
@@ -288,8 +288,7 @@ export interface ValePedagioDispositivo {
 /**
  * Tipo do vale-pedágio.
  * 01 - TAG
- * 02 - Cupom
- * 03 - Cartão
+ * 04 - Leitura de placa (pela placa de identificação veicular)
  */
     tipo?: string;
 }
