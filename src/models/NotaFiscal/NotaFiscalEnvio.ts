@@ -286,6 +286,11 @@ export interface Imposto {
     PIS?: PIS;
     COFINS?: COFINS;
     Importacao?: Importacao;
+/**
+ * Imposto Seletivo (grupo IS do item, LC 214/2025), cobrado a partir de 2027 sobre bens prejudiciais à saúde ou ao meio
+ * ambiente (fumo, bebidas alcoólicas e açucaradas, veículos, embarcações, aeronaves e bens minerais).
+ */
+    ImpostoSeletivo?: ImpostoSeletivo;
 }
 
 export interface IBSCBS {
@@ -659,6 +664,39 @@ export interface Importacao {
     DespesasAduaneiras?: number;
     Valor?: number;
     ValorIOF?: number;
+}
+
+export interface ImpostoSeletivo {
+/**
+ * Código de Classificação Tributária do Imposto Seletivo (cClassTribIS), 6 dígitos. Os 3 primeiros são o CST do IS:
+ * 000 - Tributado (ex.: 000001 primeiro fornecimento do bem); 100 - Imunidade (100001 exportação);
+ * 200 - Não ocorrência do fato gerador; 300 - Devolução; 400 - Suspensão; 500 - Alíquota zero; 600 - Isenção.
+ * Só 000 e 300 geram imposto; nos demais o valor sai zerado. Obrigatório.
+ */
+    CodClassificacaoTributaria: string;
+/**
+ * Base de cálculo (vBCIS). Se omitida, é calculada como a do IBS/CBS: vProd + vFrete + vSeg + vOutro + vII - vDesc
+ * - vPIS - vCOFINS - vICMS - vFCP - vICMSUFDest - vFCPUFDest.
+ */
+    BaseCalculo?: number;
+/**
+ * Alíquota ad valorem do IS, em percentual (pIS). Obrigatória e maior que zero nos cClassTrib 000xxx e 300xxx.
+ */
+    Aliquota?: number;
+/**
+ * Alíquota específica (ad rem) do IS, em reais por unidade (adRemIS). Obrigatória para fumo (NCM 2401 a 2404) e
+ * bebidas alcoólicas (NCM 2203 a 2206 e 2208).
+ */
+    AliquotaAdRem?: number;
+/**
+ * Unidade de medida da lei do IS (uTrib, até 6 caracteres), a da alíquota ad rem (ex.: litro de álcool, maço).
+ * Se omitida, vale a unidade tributável do item.
+ */
+    UnidadeTributavel?: string;
+/**
+ * Quantidade na UnidadeTributavel (qTrib). Se omitida, vale a quantidade tributável do item.
+ */
+    QuantidadeTributavel?: number;
 }
 
 /**
