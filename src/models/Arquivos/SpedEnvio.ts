@@ -646,6 +646,14 @@ export interface AjusteApuracaoIcmsIpi {
  * 9 - Repercussão econômica não prevista nas alíneas "a", "b" ou "c"
  */
     IndicadorBeneficio?: number;
+/**
+ * Código de receita do E116 (COD_REC) do débito especial, para código de ajuste com 3º caractere 0 e 4º caractere 5, que soma no DEB_ESP do E110. Com valor, o débito especial ganha um E116 próprio. Sem valor, o ES050505 (adicional da Lei 10.630/ES) usa a receita 472-3, e os demais somam no E116 do ICMS a recolher. Vale para todos os ajustes com o mesmo CodigoAjuste.
+ */
+    CodigoReceita?: string;
+/**
+ * Data de vencimento do E116 próprio do débito especial. Sem valor, o ES050505 vence no dia 19 do mês seguinte e os demais no último dia do período.
+ */
+    DtVencimento?: string;
 }
 
 export interface AjusteApuracaoDocumentos {
