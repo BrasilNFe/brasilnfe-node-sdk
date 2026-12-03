@@ -559,7 +559,7 @@ writeFileSync('danfe.pdf', buffer);
 const link = bnfe.arquivos.linkDocumento('35230100000000000000550010000000011000000000');
 // Com validade e o XML no lugar do PDF
 const linkXml = bnfe.arquivos.linkDocumento('35230100000000000000550010000000011000000000', { expira: new Date(Date.now() + 7 * 86400e3), xml: true });
-// NFS-e municipal ou documento recebido: informe o CNPJ da empresa (nos demais, ele sai da chave)
+// NFS-e municipal: informe o CNPJ da empresa (nos demais documentos, ele sai da chave)
 const linkNfse = bnfe.arquivos.linkDocumento(chaveNfse, { cnpj: '12.345.678/0001-90' });
 ```
 

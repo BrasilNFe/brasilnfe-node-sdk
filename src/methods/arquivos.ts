@@ -73,13 +73,13 @@ export class Arquivos extends BrasilNFeRequest {
     }
 
     /**
-     * Monta o link do PDF (DANFE, DANFCE, DACTE, DAMDFE, DACE, DANFE-COM ou DANFSe) ou do XML de um documento emitido pela empresa, para abrir
+     * Monta o link do PDF (DANFE, DACTE, DAMDFE, DACE, DANFE-COM ou DANFSe; na NFC-e, o DANFCE em HTML) ou do XML de um documento emitido pela empresa, para abrir
      * direto no navegador sem expor o token. O link é assinado com o token (HMAC-SHA256), só abre aquele documento e deixa de valer se o token
      * for trocado. Não faz chamada à API: o arquivo é gerado quando o link é aberto.
      * Monte o link no seu servidor: a assinatura usa o token, que nunca deve ir para o navegador nem para um app instalado no cliente.
      * @param chave Chave de acesso do documento.
      * @param opcoes expira: validade do link (sem ela, o link não expira); xml: true devolve o XML em vez do PDF;
-     * cnpj: CNPJ ou CPF da empresa (com ou sem máscara). Sem ele, vale o do emitente que está na chave; informe na NFS-e municipal e em documento recebido.
+     * cnpj: CNPJ ou CPF da empresa (com ou sem máscara). Sem ele, vale o do emitente que está na chave; informe na NFS-e municipal.
      */
     public linkDocumento(chave: string, opcoes: { expira?: Date; xml?: boolean; cnpj?: string } = {}): string {
         const expira = opcoes.expira ? Math.floor(opcoes.expira.getTime() / 1000) : undefined;
