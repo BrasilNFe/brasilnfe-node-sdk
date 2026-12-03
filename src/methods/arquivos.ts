@@ -77,14 +77,15 @@ export class Arquivos extends BrasilNFeRequest {
      * direto no navegador sem expor o token. O link é assinado com o token (HMAC-SHA256), só abre aquele documento e deixa de valer se o token
      * for trocado. Não faz chamada à API: o arquivo é gerado quando o link é aberto.
      * Monte o link no seu servidor: a assinatura usa o token, que nunca deve ir para o navegador nem para um app instalado no cliente.
-     * @param cnpj CNPJ ou CPF da empresa emitente (com ou sem máscara).
      * @param chave Chave de acesso do documento.
-     * @param opcoes expira: validade do link (sem ela, o link não expira); xml: true devolve o XML em vez do PDF.
+     * @param opcoes expira: validade do link (sem ela, o link não expira); xml: true devolve o XML em vez do PDF;
+     * cnpj: CNPJ ou CPF da empresa (com ou sem máscara). Sem ele, vale o do emitente que está na chave; informe na NFS-e municipal e em documento recebido.
      */
-    public linkDocumento(cnpj: string, chave: string, opcoes: { expira?: Date; xml?: boolean } = {}): string {
+    public linkDocumento(chave: string, opcoes: { expira?: Date; xml?: boolean; cnpj?: string } = {}): string {
         const expira = opcoes.expira ? Math.floor(opcoes.expira.getTime() / 1000) : undefined;
         const assinatura = createHmac('sha256', this._token).update(expira === undefined ? chave : `${chave}|${expira}`).digest('hex');
-        return `${this._url}Documento/${(cnpj || '').replace(/[^0-9A-Za-z]/g, '')}/${chave}?assinatura=${assinatura}`
+        const cnpj = (opcoes.cnpj || '').replace(/[^0-9A-Za-z]/g, '');
+        return `${this._url}Documento/${cnpj ? cnpj + '/' : ''}${chave}?assinatura=${assinatura}`
             + (expira !== undefined ? `&expira=${expira}` : '') + (opcoes.xml ? '&xml=true' : '');
     }
 

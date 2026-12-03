@@ -556,9 +556,11 @@ const buffer = await bnfe.arquivos.obterArquivoNotaFiscal(req); // já vem decod
 writeFileSync('danfe.pdf', buffer);
 
 // Link para abrir o PDF no navegador sem expor o token: assinado com o token, não chama a API e só abre este documento
-const link = bnfe.arquivos.linkDocumento('12.345.678/0001-90', '35230100000000000000550010000000011000000000');
+const link = bnfe.arquivos.linkDocumento('35230100000000000000550010000000011000000000');
 // Com validade e o XML no lugar do PDF
-const linkXml = bnfe.arquivos.linkDocumento('12.345.678/0001-90', '35230100000000000000550010000000011000000000', { expira: new Date(Date.now() + 7 * 86400e3), xml: true });
+const linkXml = bnfe.arquivos.linkDocumento('35230100000000000000550010000000011000000000', { expira: new Date(Date.now() + 7 * 86400e3), xml: true });
+// NFS-e municipal ou documento recebido: informe o CNPJ da empresa (nos demais, ele sai da chave)
+const linkNfse = bnfe.arquivos.linkDocumento(chaveNfse, { cnpj: '12.345.678/0001-90' });
 ```
 
 ### 14. Gerar SPED e Sintegra
@@ -887,7 +889,7 @@ São 65 métodos, todos `async` (`Promise`) menos o `linkDocumento`, que só mon
 | `unificarArquivoSped` | `UnificarArquivoSped` | `UnificarSpedEnvio` | `SpedRetorno` |
 | `recriarArquivoSped` | `RecriarArquivoSped/?codigo=` | `string` (código) | `SpedRetorno` |
 | `obterArquivoNotaFiscal` | `ObterArquivoNotaFiscal` | `PegarArquivoEnvio` | `Buffer` |
-| `linkDocumento` | `Documento/{cnpj}/{chave}` (GET; só monta o link) | `cnpj`, `chave`, `{ expira?, xml? }` | `string` |
+| `linkDocumento` | `Documento/{chave}` (GET; só monta o link) | `chave`, `{ expira?, xml?, cnpj? }` | `string` |
 | `obterArquivoEvento` | `ObterArquivoEvento` | `PegarArquivoEventoEnvio` | `Buffer` |
 | `obterArquivosPorPeriodo` | `ObterArquivosPorPeriodo` | `ObterArquivosRangeEnvio` | `ObterArquivosRangeRetorno` |
 
