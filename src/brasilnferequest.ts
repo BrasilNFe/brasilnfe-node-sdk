@@ -11,9 +11,9 @@ function versaoPacote(): string {
 const PACKAGE_VERSION = versaoPacote();
 
 export class BrasilNFeRequest {
-    private _token: string;
+    protected _token: string;
     private _userToken: string;
-    private _url: string;
+    protected _url: string;
     private _axiosInstance: AxiosInstance;
 
     constructor(token: string, url: string, userToken: string = "") {

@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto';
 import { BrasilNFeRequest } from '../brasilnferequest';
 import {
     SintegraEnvio, SintegraValidarEnvio, SintegraTransmitirEnvio, FciEnvio, FciTransmitirEnvio, FciConsultarEnvio, FciConsultarRetorno, SpedEnvio,
@@ -69,6 +70,22 @@ export class Arquivos extends BrasilNFeRequest {
             throw new Error("Arquivo não encontrado. Verifique os parâmetros enviados e se o documento pertence à empresa do token.");
         }
         return Buffer.from(base64String, 'base64');
+    }
+
+    /**
+     * Monta o link do PDF (DANFE, DANFCE, DACTE, DAMDFE, DACE, DANFE-COM ou DANFSe) ou do XML de um documento emitido pela empresa, para abrir
+     * direto no navegador sem expor o token. O link é assinado com o token (HMAC-SHA256), só abre aquele documento e deixa de valer se o token
+     * for trocado. Não faz chamada à API: o arquivo é gerado quando o link é aberto.
+     * Monte o link no seu servidor: a assinatura usa o token, que nunca deve ir para o navegador nem para um app instalado no cliente.
+     * @param cnpj CNPJ ou CPF da empresa emitente (com ou sem máscara).
+     * @param chave Chave de acesso do documento.
+     * @param opcoes expira: validade do link (sem ela, o link não expira); xml: true devolve o XML em vez do PDF.
+     */
+    public linkDocumento(cnpj: string, chave: string, opcoes: { expira?: Date; xml?: boolean } = {}): string {
+        const expira = opcoes.expira ? Math.floor(opcoes.expira.getTime() / 1000) : undefined;
+        const assinatura = createHmac('sha256', this._token).update(expira === undefined ? chave : `${chave}|${expira}`).digest('hex');
+        return `${this._url}Documento/${(cnpj || '').replace(/[^0-9A-Za-z]/g, '')}/${chave}?assinatura=${assinatura}`
+            + (expira !== undefined ? `&expira=${expira}` : '') + (opcoes.xml ? '&xml=true' : '');
     }
 
     public async obterArquivoEvento(pegarArquivoEventoEnvio: PegarArquivoEventoEnvio): Promise<Buffer> {
