@@ -820,7 +820,7 @@ await bnfe.empresa.revogarCodigoAgent();
 
 ## Referência de Métodos
 
-São 61 métodos, todos `async` (`Promise`): 13 em `notaFiscal`, 8 em `eventos`, 10 em `consultas`, 12 em `arquivos` e 18 em `empresa`.
+São 64 métodos, todos `async` (`Promise`): 13 em `notaFiscal`, 8 em `eventos`, 10 em `consultas`, 12 em `arquivos` e 21 em `empresa`.
 
 ### `notaFiscal`
 
@@ -911,6 +911,9 @@ São 61 métodos, todos `async` (`Promise`): 13 em `notaFiscal`, 8 em `eventos`,
 | `gerarCodigoAgent` | `GerarCodigoAgent` | - | `CodigoAgentRetorno` |
 | `revogarCodigoAgent` | `RevogarCodigoAgent` | - | `CodigoAgentRetorno` |
 | `consultarAgent` | `ConsultarAgent` | - | `ConsultarAgentRetorno` |
+| `compartilharAcesso` | `CompartilharAcesso` | `string` (e-mail) | `CompartilhamentoRetorno` |
+| `listarCompartilhamentos` | `ListarCompartilhamentos` | - | `CompartilhamentoRetorno` |
+| `removerCompartilhamento` | `RemoverCompartilhamento` | `string` (e-mail) | `CompartilhamentoRetorno` |
 
 ## Tratamento de Erros
 
