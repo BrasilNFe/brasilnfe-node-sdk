@@ -912,6 +912,9 @@ export interface SpedDFe {
  * 29 - Conta de Fornecimento D'água Canalizada
  * 55 - Nota Fiscal Eletrônica (NF-e)
  * 57 - Conhecimento de Transporte Eletrônico (CT-e)
+ * 62 - Nota Fiscal Fatura de Serviço de Comunicação Eletrônica (NFCom): na EFD ICMS/IPI (D700/D730), de emissão própria ou recebida
+ *      (conta de telefone e internet), pelo XML (ModoInfoDFe 1, com o CFOP e o CST de entrada em Produtos) ou sem XML (ModoInfoDFe 2, com
+ *      DFeInfo e DFeComplemento); na EFD-Contribuições, só a recebida com CST de PIS/COFINS de crédito (50 a 66) vai ao D500/D501/D505
  * 65 - Nota Fiscal do Consumidor Eletrônica (NFC-e)
  * 66 - Nota Fiscal de Energia Elétrica Eletrônica
  * 67 - Conhecimento de Transporte Eletrônico para outros serviços (CT-e OS)
@@ -986,6 +989,22 @@ export interface DFeComplemento {
  * 9 - Sem cobrança de frete
  */
     IndicadorFrete?: number;
+/**
+ * CT-e na EFD-Contribuições (D101/D105, campo IND_NAT_FRT): natureza do frete contratado. Opcional; sem valor, vai 0.
+ * 0 - Venda, com ônus do vendedor
+ * 1 - Venda, com ônus do adquirente
+ * 2 - Compra geradora de crédito (bens para revenda, matéria-prima e outros produtos)
+ * 3 - Compra não geradora de crédito
+ * 4 - Transferência de produtos acabados entre estabelecimentos
+ * 5 - Transferência de produtos em elaboração entre estabelecimentos
+ * 9 - Outras
+ */
+    IndicadorNaturezaFrete?: number;
+/**
+ * CT-e na EFD-Contribuições (D101/D105 e M105/M505, campo NAT_BC_CRED): natureza da base de cálculo do crédito, com 2 dígitos
+ * (tabela 4.3.7). Opcional; sem valor, vai 07 (armazenagem e frete na operação de venda). Frete na compra de insumo: 02; de mercadoria para revenda: 01.
+ */
+    NaturezaBaseCredito?: string;
 /**
  * Alíquota de ICMS (Apenas para entrada de C500 - Contas)
  */
@@ -1099,6 +1118,11 @@ export interface DFeInfo {
     Observacao?: string;
     Valor?: number;
     Desconto?: number;
+/**
+ * NFCom recebida informada sem XML (ModeloDocumento 62, ModoInfoDFe 2): valor de serviços de outras empresas cobrados na mesma fatura
+ * (cobrança de terceiros). Sai do valor da conta na escrituração da entrada. Opcional; sem ele, o Valor é considerado só da operadora.
+ */
+    ValorTerceiros?: number;
 /**
  * Código do grupo de tensão
  * 1 - A1 - Alta tensão (230kV ou mais)
