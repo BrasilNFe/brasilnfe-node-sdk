@@ -1003,6 +1003,7 @@ export interface DFeComplemento {
 /**
  * CT-e na EFD-Contribuições (D101/D105 e M105/M505, campo NAT_BC_CRED): natureza da base de cálculo do crédito, com 2 dígitos
  * (tabela 4.3.7). Opcional; sem valor, vai 07 (armazenagem e frete na operação de venda). Frete na compra de insumo: 02; de mercadoria para revenda: 01.
+ * NFS-e tomada (modelo 10) com CST de PIS ou COFINS de crédito (50 a 66): obrigatória, vai no A170 e no M105/M505. Ex.: 03 para serviço utilizado como insumo.
  */
     NaturezaBaseCredito?: string;
 /**
