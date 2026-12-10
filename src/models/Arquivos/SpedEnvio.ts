@@ -223,6 +223,63 @@ export interface EfdPisCofinsInfo {
  * Com false, a base do crédito dessas compras fica sem essa dedução.
  */
     DeduzirCreditoIcmsSimples?: boolean;
+/**
+ * Saldos de créditos de PIS e Cofins de meses anteriores (1100 e 1500), só no regime não cumulativo (IndicadorIncidenciaTributaria 1 ou 3).
+ * O saldo abate o débito do mês (M200/M600) depois do crédito do próprio mês, do mais antigo para o mais novo; o crédito do mês que sobrar
+ * sai no 1100/1500 do arquivo e deve vir nesta lista no mês seguinte.
+ */
+    SaldosCreditos?: SaldoCreditoPisCofins[];
+/**
+ * Bens do ativo imobilizado com crédito sobre o valor de aquisição (F130), só no regime não cumulativo. Pode mandar a lista inteira todo mês:
+ * só entram os bens com parcela no mês do arquivo, com a base e o crédito calculados.
+ */
+    BensAtivoImobilizado?: BemAtivoImobilizado[];
+}
+
+/** Saldo de crédito de um mês anterior, por tributo e código de crédito (1100 para PIS, 1500 para Cofins). */
+export interface SaldoCreditoPisCofins {
+    /** 1 - PIS/Pasep (1100); 2 - Cofins (1500). */
+    Tributo: number;
+    /** Mês de origem do crédito (o dia é ignorado), anterior ao mês do arquivo. */
+    Periodo: string;
+    /** Código do tipo de crédito (tabela 4.3.6): 101 a 108, 201 a 208 ou 301 a 308 (Padrão - 101). */
+    CodigoCredito?: string;
+    /** Crédito disponível apurado no mês de origem (VL_CRED_DISP do M100/M500 daquele mês). */
+    ValorCredito: number;
+    /** Parte já descontada da contribuição até o mês anterior ao do arquivo, inclusive no próprio mês de origem. */
+    ValorDescontadoAnterior?: number;
+    /** Parte já pedida em ressarcimento (PER) até o mês anterior ao do arquivo. */
+    ValorRessarcidoAnterior?: number;
+    /** Parte já compensada (DCOMP) até o mês anterior ao do arquivo. */
+    ValorCompensadoAnterior?: number;
+    /** Valor pedido em ressarcimento (PER) neste mês, só nos códigos 201 a 204, 208, 301 a 304, 307 e 308. */
+    ValorRessarcimento?: number;
+    /** Valor compensado (DCOMP) neste mês, só nos códigos 301 a 304 e 308. */
+    ValorCompensacao?: number;
+}
+
+/** Bem do ativo imobilizado com crédito de PIS e Cofins sobre o valor de aquisição (F130, natureza da base 10). */
+export interface BemAtivoImobilizado {
+    /** Descrição do bem ou do grupo de bens. */
+    Descricao?: string;
+    /** 1 - Edificações e benfeitorias; 2 - Edificações e benfeitorias em imóveis de terceiros; 3 - Instalações; 4 - Máquinas; 5 - Equipamentos; 6 - Veículos; 99 - Outros. */
+    TipoBem: number;
+    /** Mês de aquisição (o dia é ignorado); a primeira parcela do crédito é a desse mês. */
+    MesAquisicao: string;
+    /** Valor de aquisição do bem. */
+    ValorAquisicao: number;
+    /** Parte do valor de aquisição sem direito a crédito. */
+    ValorNaoCreditavel?: number;
+    /** Parcelas do crédito: 1 (integral), 12, 24 (edificações) ou 48. Outro número vale como periodicidade definida em lei. */
+    NumeroParcelas: number;
+    /** 1 - Produção de bens destinados a venda; 2 - Prestação de serviços; 3 - Locação a terceiros; 9 - Outros, sem crédito (Padrão - 1). */
+    Utilizacao?: number;
+    /** Bem importado: crédito com código 108, 208 ou 308 (Padrão - false). */
+    Importado?: boolean;
+    /** CST de PIS e Cofins do crédito: 50, 51 ou 52 (Padrão - 50); com Utilizacao 9, um CST sem crédito (ex.: 70). */
+    CstPisCofins?: string;
+    /** Conta contábil do bem (COD_CTA do F130), obrigatória. */
+    PlanoContaContabil: PlanoContaContabil;
 }
 
 export interface SpedEscrituracao {
