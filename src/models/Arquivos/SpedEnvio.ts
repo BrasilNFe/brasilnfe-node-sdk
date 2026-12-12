@@ -130,6 +130,67 @@ export interface EfdIcmsIpiInfo {
  * o indicador IND_VA do registro 1010 é marcado automaticamente como "S".
  */
     ValoresAgregadosIpm?: ValorAgregadoIpm[];
+/**
+ * CIAP, o controle do crédito de ICMS do ativo imobilizado (Bloco G: G110, G125, G130 e G140, com o 0300/0305).
+ * Sem valor, o Bloco G sai sem dados (G001 = 1).
+ */
+    Ciap?: Ciap;
+}
+
+/** CIAP do período. Os bens que entraram no mês saem sozinhos das NF-e de entrada com CFOP de ativo; os de meses anteriores vêm em Bens. */
+export interface Ciap {
+    /** Bens de meses anteriores com parcela a apropriar e a saída de bem no mês. */
+    Bens?: BemCiap[];
+    /** Inclui como bem novo cada item das NF-e de entrada com CFOP 1406, 1551, 2406, 2551 ou 3551 e ICMS destacado; o código vai como CNPJ do emitente-número da nota-número do item (Padrão - true). */
+    IncluirEntradasPeriodo?: boolean;
+    /** Número de parcelas do crédito pela legislação da UF (Padrão - 48). */
+    NumeroParcelas?: number;
+    /** Conta contábil do ativo imobilizado (COD_CTA do 0300); vale para os bens sem a sua. */
+    PlanoContaContabil?: PlanoContaContabil;
+    /** Código de ajuste do E111 do crédito do ativo na UF (ex.: PR020021); com valor, o crédito apropriado entra sozinho no E111. */
+    CodigoAjusteApuracao?: string;
+    /** Saídas tributadas e para exportação do mês (VL_TRIB_EXP do G110); sem valor, sai das notas do período. */
+    ValorSaidasTributadas?: number;
+    /** Total das saídas do mês (VL_TOTAL do G110); sem valor, sai das notas do período. */
+    ValorSaidasTotal?: number;
+}
+
+/** Bem do ativo imobilizado no CIAP (0300 e G125). */
+export interface BemCiap {
+    /** Código do bem no controle patrimonial (COD_IND_BEM), sem repetir. */
+    Codigo: string;
+    /** Descrição do bem (modelo, marca e o que o individualize). */
+    Descricao: string;
+    /** Data de entrada no CIAP; o mês da entrada é a parcela 1. */
+    DtEntrada: string;
+    /** ICMS da operação própria na entrada do bem; no bem do mês, sem valor, vai o do XML. */
+    ValorIcms?: number;
+    /** ICMS-ST da entrada do bem. */
+    ValorIcmsSt?: number;
+    /** ICMS do frete (CT-e) da entrada do bem. */
+    ValorIcmsFrete?: number;
+    /** ICMS do diferencial de alíquota da entrada do bem. */
+    ValorIcmsDifal?: number;
+    /** Parcelas do crédito deste bem; sem valor, vale a do Ciap. */
+    NumeroParcelas?: number;
+    /** Função do bem (FUNC do 0305); sem valor, vai a Descricao. */
+    Funcao?: string;
+    /** Conta contábil do bem; sem valor, vale a do Ciap. */
+    PlanoContaContabil?: PlanoContaContabil;
+    /** Chave da NF-e de entrada (no pedido), obrigatória quando o bem entrou no mês do arquivo. */
+    ChaveNFe?: string;
+    /** Item do bem na NF-e de entrada (nItem). */
+    NumeroItem?: number;
+    /** Nota de entrada do bem de mês anterior (G130/G140 do saldo inicial): fornecedor, número, série, chave, emissão e produto; obrigatória no primeiro arquivo com o CIAP. */
+    DocumentoEntrada?: AjusteApuracaoDocumentos;
+    /** Saída do bem no mês: AT - alienação ou transferência; PE - perecimento, extravio ou deterioração; OT - outras saídas. */
+    TipoSaida?: 'AT' | 'PE' | 'OT';
+    /** Data da saída do bem. */
+    DtSaida?: string;
+    /** Chave da NF-e de saída (no pedido), obrigatória com TipoSaida AT. */
+    ChaveNFeSaida?: string;
+    /** Item do bem na NF-e de saída (nItem), obrigatório com ChaveNFeSaida. */
+    NumeroItemSaida?: number;
 }
 
 export interface ValorAgregadoIpm {
