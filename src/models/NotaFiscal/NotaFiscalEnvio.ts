@@ -120,13 +120,16 @@ export interface Produto {
     xPed?: string;
 /**
  * Chave de acesso (44 dígitos) da NF-e ORIGINAL que este item está devolvendo. Usado apenas em NF-e de
- * devolução (Finalidade = 4, Reforma Tributária / NT 2025.002). Quando preenchida, o item é referenciado
- * pelo grupo DFeReferenciado (por item) em vez do NFReferencia (nível nota) - os dois não podem coexistir.
+ * devolução (Finalidade = 4) e na nota de crédito por recusa parcial na entrega (Finalidade = 5 e
+ * TpNFCredito = 6, onde é obrigatória: sem ela a SEFAZ rejeita com a 1038), conforme a NT 2025.002. Quando
+ * preenchida, o item é referenciado pelo grupo DFeReferenciado (por item) em vez do NFReferencia (nível
+ * nota) - os dois não podem coexistir.
  */
     ChaveAcessoReferenciada?: string;
 /**
  * Número do item (nItem) na NF-e ORIGINAL a que este item de devolução corresponde. É o número do item na
- * nota de venda original, NÃO o número do item nesta devolução. Opcional; acompanha ChaveAcessoReferenciada.
+ * nota de venda original, NÃO o número do item nesta devolução. Informe sempre junto de
+ * ChaveAcessoReferenciada: sem ele a SEFAZ rejeita com a 1102 (já em homologação).
  */
     NItemReferenciado?: number;
 /**
@@ -341,12 +344,12 @@ export interface IBSCBS {
     EstornoCreditoCBS?: number;
 /**
  * Alíquota efetiva do IBS do optante do Simples Nacional (pIBSSN do grupo gTribSN, NT 2026.005). Opcional; só
- * vale junto com AliquotaCBSSN. Ainda sem schema oficial da SEFAZ.
+ * vale junto com AliquotaCBSSN.
  */
     AliquotaIBSSN?: number;
 /**
  * Alíquota efetiva da CBS do optante do Simples Nacional (pCBSSN do grupo gTribSN, NT 2026.005). Quando
- * informada, o item leva o grupo gTribSN e a nota o total. Ainda sem schema oficial da SEFAZ.
+ * informada, o item leva o grupo gTribSN e a nota o total.
  */
     AliquotaCBSSN?: number;
 /**
@@ -749,12 +752,15 @@ export interface Pagamento {
  * 15 - Boleto Bancário
  * 16 - Depósito Bancário
  * 17 - Pagamento Instantâneo (PIX) - Dinâmico
- * 18 - Transferencia Bancária, Carteira Digital
+ * 18 - TED (Transferência Eletrônica Disponível)
  * 19 - Programa de fidelidade, cashback, crédito virtual
  * 20 - Pagamento Instantâneo (PIX) - Estático
- * 21 - Crédito em Loja de Devolução
+ * 21 - Crédito em Loja
  * 22 - Pagamento Eletrônico não Informado - falha de hardware do sistema emissor
+ * 23 - Pagamento Instantâneo (PIX) - Automático
+ * 24 - TEF Book Transfer
  * 90 - Sem pagamento
+ * 91 - Pagamento Posterior
  * 99 - Outros
  */
     FormaPagamento?: string;

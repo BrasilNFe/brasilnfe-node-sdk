@@ -903,6 +903,7 @@ São 65 métodos, todos `async` (`Promise`) menos o `linkDocumento`, que só mon
 |--------|----------|---------|---------|
 | `alterarCertificado` | `AlterarCertificado` | `CertificadoEnvio` | `CertificadoRetorno` |
 | `verificarCertificado` | `VerifyCertificate` | `CertificadoEnvio` | `CertificadoRetorno` |
+| `calcularSimplesNacional` | `CalcularSimplesNacional` | `AliquotaSimplesEnvio` | `AliquotaSimplesRetorno` |
 | `adicionarEmpresa` | `AdicionarEmpresa` | `EmpresaEnvio` | `EmpresaRetorno` |
 | `editarEmpresa` | `EditarEmpresa` | `EmpresaEnvio` | `EmpresaRetorno` |
 | `deletarEmpresa` | `DeletarEmpresa` | - | `EmpresaRetorno` |
@@ -1018,16 +1019,21 @@ try {
 | 02 | Cheque |
 | 03 | Cartão de Crédito |
 | 04 | Cartão de Débito |
-| 05 | Crediário / Private Label |
+| 05 | Cartão da Loja (Private Label) / Crediário |
 | 10-13 | Vales (Alimentação, Refeição, Presente, Combustível) |
 | 14 | Duplicata Mercantil |
 | 15 | Boleto Bancário |
 | 16 | Depósito Bancário |
 | 17 | PIX Dinâmico |
-| 18 | Transferência / Carteira Digital |
+| 18 | TED (Transferência Eletrônica Disponível) |
 | 19 | Programa de fidelidade / cashback |
 | 20 | PIX Estático |
+| 21 | Crédito em Loja |
+| 22 | Pagamento eletrônico não informado (falha de hardware) |
+| 23 | PIX Automático |
+| 24 | TEF Book Transfer |
 | 90 | Sem pagamento |
+| 91 | Pagamento Posterior |
 | 99 | Outros |
 
 ### `TipoManifestacao`

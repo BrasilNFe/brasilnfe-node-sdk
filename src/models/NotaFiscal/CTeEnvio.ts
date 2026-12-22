@@ -313,6 +313,16 @@ export interface CteIBSCBS {
  * Percentual de diferimento (pDif de gDif), usado nos CST 510/515.
  */
     PercentualDiferimento?: number;
+/**
+ * Alíquota efetiva do IBS do optante do Simples Nacional sem regime regular (pIBSSN do grupo gTribSN, NT 2026.005).
+ * Quando não informada, vai 0: em 2026 o Simples não recolhe IBS/CBS. A partir de 2027, informar.
+ */
+    AliquotaIBSSN?: number;
+/**
+ * Alíquota efetiva da CBS do optante do Simples Nacional sem regime regular (pCBSSN do grupo gTribSN, NT 2026.005).
+ * Quando não informada, vai 0: em 2026 o Simples não recolhe IBS/CBS. A partir de 2027, informar.
+ */
+    AliquotaCBSSN?: number;
 }
 
 export interface TributoFederal {

@@ -1,4 +1,5 @@
 import { Endereco, Contato } from '../Outros/Pessoa';
+import { EmpresaSimplesNacional } from './AliquotaSimplesEnvio';
 
 export interface EmpresaEnvio {
 /**
@@ -41,6 +42,11 @@ export interface EmpresaEnvio {
  * Não informado na edição mantém o valor atual.
  */
     RegimeRegularIbsCbs?: boolean;
+/**
+ * Dados do Simples Nacional para calcular as alíquotas de IBS, CBS e crédito de ICMS (AliquotaIBSSN, AliquotaCBSSN e AliquotaCredito).
+ * Não informado na edição mantém os dados atuais.
+ */
+    SimplesNacional?: EmpresaSimplesNacional;
 /**
  * CNAE
  */

@@ -19,6 +19,8 @@ import {
     ConsultarAgentRetorno,
     CompartilhamentoEnvio,
     CompartilhamentoRetorno,
+    AliquotaSimplesEnvio,
+    AliquotaSimplesRetorno,
 } from '../models';
 
 export class Empresa extends BrasilNFeRequest {
@@ -29,6 +31,13 @@ export class Empresa extends BrasilNFeRequest {
     }
     public async verificarCertificado(certificado: CertificadoEnvio): Promise<CertificadoRetorno> {
         return this.request<CertificadoRetorno, CertificadoEnvio>(certificado, "VerifyCertificate");
+    }
+    /**
+     * Calcula as alíquotas efetivas do Simples Nacional para a nota: IBS, CBS e crédito de ICMS
+     * (AliquotaIBSSN, AliquotaCBSSN e AliquotaCredito). Não grava nada na empresa.
+     */
+    public async calcularSimplesNacional(envio: AliquotaSimplesEnvio): Promise<AliquotaSimplesRetorno> {
+        return this.request<AliquotaSimplesRetorno, AliquotaSimplesEnvio>(envio, "CalcularSimplesNacional");
     }
     public async adicionarEmpresa(empresa: EmpresaEnvio): Promise<EmpresaRetorno> {
         return this.request<EmpresaRetorno, EmpresaEnvio>(empresa, "AdicionarEmpresa");

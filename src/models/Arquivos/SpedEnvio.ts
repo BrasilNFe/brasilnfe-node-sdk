@@ -98,6 +98,11 @@ export interface EfdIcmsIpiInfo {
  */
     CreditarIpiEntradas?: boolean;
 /**
+ * Preenche o PIS e a COFINS do C100 e do C170 das NF-e com os valores da EFD-Contribuições do mesmo período (Padrão - false), para o sistema contábil que importa só este arquivo.
+ * Exige o EfdPisCofinsInfo no envio, como na geração da EFD-Contribuições. A nota que não vai para a EFD-Contribuições (remessa sem receita, energia) fica sem esses campos.
+ */
+    InformarPisCofins?: boolean;
+/**
  * Código de receita do ICMS a recolher das operações próprias, conforme a legislação da UF (E116/COD_REC). Sem valor, vai o código de ICMS normal da tabela oficial da UF, de comércio ou de indústria conforme o IndicadorAtividade.
  */
     CodigoReceitaIcms?: string;

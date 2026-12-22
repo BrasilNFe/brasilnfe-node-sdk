@@ -28,6 +28,8 @@ export * from './Consultas/StatusSefazRetorno';
 
 // Empresa
 export * from './Empresa/AgentRetorno';
+export * from './Empresa/AliquotaSimplesEnvio';
+export * from './Empresa/AliquotaSimplesRetorno';
 export * from './Empresa/Compartilhamento';
 export * from './Empresa/AtivarAssinaturaEnvio';
 export * from './Empresa/AtivarAssinaturaRetorno';
